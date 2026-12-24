@@ -13,16 +13,16 @@ body{background:#08090c;color:#f0eee8;font-family:-apple-system,"Hiragino Sans",
 @keyframes scroll{from{transform:translateX(100vw)}to{transform:translateX(var(--dist,0))}}
 #main{display:flex;height:86dvh}
 #left{width:56%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1dvh;padding:2.5dvh 2dvh}
-#clock{width:min(40vw,54dvh);height:min(40vw,54dvh)}
-#digital{font-size:6.5dvh;font-weight:800;color:#e67e22;letter-spacing:.1em;transform:scaleY(.72);font-variant-numeric:tabular-nums}
+#clock{width:min(30vw,42dvh);height:min(30vw,42dvh)}
+#digital{font-size:5.5dvh;font-weight:800;color:#e67e22;letter-spacing:.1em;transform:scaleY(.72);font-variant-numeric:tabular-nums}
 #subrow{display:flex;align-items:center;gap:3vw}
-#moon{width:13dvh;height:13dvh}
+#moon{width:20dvh;height:20dvh}
 #weather{font-size:3.4dvh;font-weight:700;line-height:1.5}
 #weather .rain{color:#fff}
 #cal{width:44%;overflow:hidden;background:#e67e22;color:#141414;padding:1.6dvh 2.4vw;display:flex;flex-direction:column;justify-content:space-between}
-.month{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}.month h2{font-size:2.5dvh;font-weight:900;margin-bottom:.6dvh;max-width:430px;margin-left:auto;margin-right:auto}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;max-width:430px;margin:0 auto;width:100%}
-.grid div{font-size:2.2dvh;font-weight:700;padding:.18dvh 0;line-height:1.25;position:relative}
+.month{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}.month h2{font-size:3dvh;font-weight:900;margin-bottom:.6dvh;max-width:100%;margin-left:auto;margin-right:auto}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;max-width:100%;margin:0 auto;width:100%}
+.grid div{font-size:3dvh;font-weight:600;letter-spacing:-.04em;padding:.18dvh 0;line-height:1.25;position:relative}
 .grid .wd{font-size:1.9dvh;color:#5a3a14}
 .grid .sun,.grid .sat,.grid .hol{color:#2e7ba6}
 .grid .past{opacity:.45}
@@ -50,11 +50,18 @@ body{background:#08090c;color:#f0eee8;font-family:-apple-system,"Hiragino Sans",
 const OR="#e67e22",BL="#4fa8c9",WH="#f0eee8",GR="#96969b";
 let rainHours=[];
 function atmosphere(h){
- const b=document.body;
- if(h>=5&&h<9)b.style.background="#141c28";
- else if(h>=9&&h<16)b.style.background="#17181c";
- else if(h>=16&&h<19)b.style.background="#221610";
- else b.style.background="#050608";
+ const stops=[[0,"#030408","#050608"],[5,"#0d1626","#1a2438"],[9,"#17181c","#1e2026"],
+  [16,"#1e1a16","#2a1c10"],[19,"#120c08","#1c1008"],[23,"#030408","#050608"],[24,"#030408","#050608"]];
+ let a=stops[0],b=stops[stops.length-1];
+ for(let i=0;i<stops.length-1;i++)if(h>=stops[i][0]&&h<stops[i+1][0]){a=stops[i];b=stops[i+1];break;}
+ const t=(h-a[0])/Math.max(1,b[0]-a[0]);
+ const mix=(c1,c2)=>{const p=c=>parseInt(c.slice(1),16);
+  const r=Math.round(((p(c1)>>16)&255)*(1-t)+((p(c2)>>16)&255)*t);
+  const g=Math.round(((p(c1)>>8)&255)*(1-t)+((p(c2)>>8)&255)*t);
+  const bl=Math.round((p(c1)&255)*(1-t)+(p(c2)&255)*t);
+  return `rgb(${r},${g},${bl})`;};
+ document.body.style.background=`linear-gradient(160deg,${mix(a[2],b[2])},${mix(a[1],b[1])})`;
+ document.getElementById('ticker').style.background=mix(a[1],b[1]);
 }
 function drawClock(){
  const now=new Date(),c=document.getElementById('clock'),x=c.getContext('2d');
@@ -77,7 +84,7 @@ function drawClock(){
  x.fillStyle=OR;x.beginPath();x.arc(cx,cy,17,0,7);x.fill();
  document.getElementById('digital').textContent=
   String(now.getHours()).padStart(2,'0')+":"+String(now.getMinutes()).padStart(2,'0')+":"+String(now.getSeconds()).padStart(2,'0');
- atmosphere(now.getHours());
+ atmosphere(now.getHours()+now.getMinutes()/60);
  requestAnimationFrame(drawClock);
 }
 function moonAge(d){const syn=29.53058867,ref=Date.UTC(2000,0,6,18,14);
@@ -140,8 +147,16 @@ async function weather(){
    for(const h of rainHours){if(h===b+1)b=h;else break;}
    const day=rainStart.getDate()!==now.getDate()?"明日":"今日";
    rain=`${day}${a}-${b+1}時で雨かも！`;}
+  const lo=d.daily.temperature_2m_min[0],hi=d.daily.temperature_2m_max[0],cur=d.current.temperature_2m;
+  const pct=Math.max(0,Math.min(100,(cur-lo)/(hi-lo)*100));
   document.getElementById('weather').innerHTML=
-   `${icon} ${Math.round(d.current.temperature_2m)}°　<span style="color:${BL}">${Math.round(d.daily.temperature_2m_min[0])}°</span> / <span style="color:#ff5a50">${Math.round(d.daily.temperature_2m_max[0])}°</span><br><span class="rain">${rain}</span>`;
+   `<div style="display:flex;align-items:center;gap:2vw"><span style="font-size:11dvh;line-height:1">${icon}</span><span style="font-size:9dvh;font-weight:900">${Math.round(cur)}°</span></div>
+    <div style="display:flex;align-items:center;gap:1vw;margin-top:1dvh">
+     <span style="color:#64d2ff;font-weight:800">${Math.round(lo)}°</span>
+     <div style="position:relative;flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#4fa8c9,#e67e22)">
+      <div style="position:absolute;left:${pct}%;top:50%;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #e67e22;transform:translate(-50%,-50%)"></div></div>
+     <span style="color:#ff6b5e;font-weight:800">${Math.round(hi)}°</span></div>
+    <div style="margin-top:1.2dvh">${rain}</div>`;
  }catch(e){document.getElementById('weather').textContent="天気を取得できませんでした";}
 }
 let lines=[],lineIdx=0;
@@ -171,4 +186,4 @@ drawClock();drawMoon();drawCal();weather();boyaki();setTimeout(()=>{if(document.
 setInterval(weather,30*60e3);setInterval(boyaki,30*60e3);setInterval(drawCal,60e3);setInterval(drawMoon,3600e3);
 if('wakeLock' in navigator){const lock=()=>navigator.wakeLock.request('screen').catch(()=>{});
  lock();document.addEventListener('visibilitychange',()=>{if(!document.hidden)lock();});}
-</script><div id="ver" style="position:fixed;right:8px;bottom:6px;font-size:12px;color:#888;z-index:9">v7</div></body></html>
+</script><div id="ver" style="position:fixed;right:8px;bottom:6px;font-size:12px;color:#888;z-index:9">v9</div></body></html>
