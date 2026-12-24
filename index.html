@@ -8,14 +8,14 @@
 html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-serif;color:#f0eee8}
 #bg{position:fixed;inset:0;background:linear-gradient(180deg,#f5f2ea 0%,#888 45%,#000 78%)}
 #pattern{position:fixed;inset:0;opacity:.10;pointer-events:none}
-#boyaki{position:fixed;top:4dvh;left:3vw;width:52vw;overflow:hidden;white-space:nowrap;color:#141414}
+#boyaki{position:fixed;top:4dvh;left:3vw;width:52vw;overflow:hidden;white-space:nowrap;color:#3a2410}
 #boyaki .label{color:#c25e10;font-weight:800;font-size:2.6dvh}
-#boyaki .track{display:block;font-weight:800;font-size:4.6dvh;padding-left:1.5em;will-change:transform}
+#boyaki .track{display:block;font-weight:800;font-size:4.6dvh;will-change:transform}
 @keyframes scroll{from{transform:translateX(52vw)}to{transform:translateX(var(--dist,0))}}
-#weather{position:fixed;left:3vw;top:34dvh;font-weight:800;font-size:3.2dvh;line-height:1.5;color:#f0eee8;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+#weather{position:fixed;left:3vw;top:42dvh;font-weight:800;font-size:3.2dvh;line-height:1.5;color:#f0eee8;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 #moonwrap{text-align:center;margin-top:1dvh}
 #moon{width:18dvh;height:18dvh;-webkit-mask-image:radial-gradient(circle,#000 62%,transparent 71%);mask-image:radial-gradient(circle,#000 62%,transparent 71%)}
-#moonname{font-weight:800;font-size:2.6dvh;color:#f0eee8;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#moonname{font-weight:800;font-size:2.6dvh;color:#000;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 #clockwrap{position:fixed;right:3vw;top:3dvh;text-align:center;color:#141414}
 #digital{font-family:Rajdhani,sans-serif;font-size:7.5dvh;font-weight:600;letter-spacing:.06em;transform:scaleY(1.18);font-variant-numeric:tabular-nums}
 #clock{width:24dvh;height:24dvh}
@@ -33,17 +33,11 @@ html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-s
 #ver{position:fixed;right:8px;bottom:6px;font-size:12px;color:#777;z-index:9}
 </style></head><body>
 <div id="bg"></div>
-<svg id="pattern" style="position:fixed;left:15vw;top:20dvh;width:46dvh;height:46dvh;opacity:.16;pointer-events:none" viewBox="0 0 200 200">
-<defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
-<g fill="none" stroke="url(#pg)" stroke-width="1.6">
-<circle cx="100" cy="55" r="52"/><circle cx="55" cy="100" r="52"/><circle cx="145" cy="100" r="52"/><circle cx="100" cy="145" r="52"/>
-<circle cx="100" cy="100" r="52"/>
-</g></svg>
+<img id="pattern" src="motif.png" style="position:fixed;left:20vw;top:14dvh;height:52dvh;opacity:.55;pointer-events:none">
 <div id="boyaki"><div class="track" id="track">読み込み中…</div><div class="label" id="tlabel">ぼやき</div></div>
 <div id="weather">天気を取得中…</div>
 <div id="clockwrap"><div id="digital">--:--</div><canvas id="clock" width="800" height="800"></canvas><div id="moonwrap"><canvas id="moon" width="400" height="400"></canvas><div id="moonname"></div></div></div>
-<div id="cal"></div><div id="ver">v14</div>
+<div id="cal"></div><div id="ver">v15</div>
 <script>
 let rainHours=[],raining=false;
 function mix(c1,c2,t){const p=c=>parseInt(c.slice(1),16);
@@ -128,7 +122,7 @@ function drawCal(){
   const base=new Date(now.getFullYear(),now.getMonth()+off,1);
   const y=base.getFullYear(),m=base.getMonth(),hol=holidays(y);
   const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
-  let html=`<div class="month"><h2>${y}年 <span>${m+1}月</span></h2><div class="grid">`;
+  let html=`<div class="month"><h2><span style="color:#000">${y}年</span> <span>${m+1}月</span></h2><div class="grid">`;
   "日月火水木金土".split("").forEach(w=>html+=`<div class="wd">${w}</div>`);
   for(let i=0;i<first;i++)html+="<div></div>";
   for(let d=1;d<=days;d++){const dt=new Date(y,m,d),wd=dt.getDay();
