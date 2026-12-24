@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>スタンバイ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#08090c;color:#f0eee8;font-family:-apple-system,"Hiragino Sans",sans-serif;height:100dvh;overflow:hidden;transition:background 3s}
+#ticker{height:13dvh;background:#121214;border-bottom:3px solid #e67e22;display:flex;align-items:center;overflow:hidden;white-space:nowrap;cursor:pointer}
+#ticker .label{color:#e67e22;font-weight:800;font-size:3.2dvh;padding:0 2vw;flex:none}
+#ticker .track{display:inline-block;font-weight:800;font-size:5.2dvh;animation:scroll 40s linear infinite}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+#main{display:flex;height:87dvh}
+#left{width:44%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1dvh;padding:2dvh}
+#clock{width:min(38vw,62dvh);height:min(38vw,62dvh)}
+#digital{font-size:6dvh;font-weight:800;color:#e67e22;letter-spacing:.08em;transform:scaleY(.78)}
+#subrow{display:flex;align-items:center;gap:3vw}
+#moon{width:13dvh;height:13dvh}
+#weather{font-size:3.4dvh;font-weight:700;line-height:1.5}
+#weather .rain{color:#fff}
+#cal{width:56%;background:#e67e22;color:#141414;padding:2.2dvh 2.4vw;display:flex;flex-direction:column;justify-content:space-between}
+.month h2{font-size:3.6dvh;font-weight:900;margin-bottom:.6dvh}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.grid div{font-size:3.1dvh;font-weight:700;padding:.55dvh 0;position:relative}
+.grid .wd{font-size:2.4dvh;color:#5a3a14}
+.grid .sun,.grid .sat,.grid .hol{color:#2e7ba6}
+.grid .past{opacity:.45}
+.grid .today span{background:#fff;border-radius:999px;padding:.1dvh 1.1vw}
+.grid .hol span{border:3px solid #2e7ba6;border-radius:10px;padding:0 .7vw}
+@media (max-aspect-ratio:1/1){
+ #main{flex-direction:column}
+ #left{width:100%;height:62%}
+ #cal{width:100%;height:38%}
+ .month:nth-child(1),.month:nth-child(3){display:none}
+ #clock{width:52vw;height:52vw}
+}
+</style></head><body>
+<div id="ticker"><div class="label" id="tlabel">ぼやき</div><div class="track" id="track">読み込み中…</div></div>
+<div id="main">
+ <div id="left">
+  <canvas id="clock" width="800" height="800"></canvas>
+  <div id="digital">--:--</div>
+  <div id="subrow"><canvas id="moon" width="300" height="300"></canvas>
+   <div id="weather">天気を取得中…</div></div>
+ </div>
+ <div id="cal"></div>
+</div>
+<script>
+const OR="#e67e22",BL="#4fa8c9",WH="#f0eee8",GR="#96969b";
+let rainHours=[];
+function atmosphere(h){
+ const b=document.body;
+ if(h>=5&&h<9)b.style.background="#141c28";
+ else if(h>=9&&h<16)b.style.background="#17181c";
+ else if(h>=16&&h<19)b.style.background="#221610";
+ else b.style.background="#050608";
+}
+function drawClock(){
+ const now=new Date(),c=document.getElementById('clock'),x=c.getContext('2d');
+ const cx=400,cy=400,r=330; x.clearRect(0,0,800,800);
+ // rain ring
+ x.lineWidth=20;x.strokeStyle="#2d2d32";x.beginPath();x.arc(cx,cy,r+38,0,7);x.stroke();
+ x.strokeStyle=BL;
+ for(const h of rainHours){const a0=(h%12)*Math.PI/6-Math.PI/2;x.beginPath();x.arc(cx,cy,r+38,a0,a0+Math.PI/6);x.stroke();}
+ for(let i=0;i<60;i++){const a=i*Math.PI/30-Math.PI/2,l=i%5?16:34;
+  x.strokeStyle=i%5?GR:WH;x.lineWidth=i%5?4:9;x.beginPath();
+  x.moveTo(cx+Math.cos(a)*(r-l),cy+Math.sin(a)*(r-l));x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);x.stroke();}
+ x.fillStyle=WH;x.font="900 92px -apple-system,sans-serif";x.textAlign="center";x.textBaseline="middle";
+ for(const[n,ang]of[[12,-90],[3,0],[6,90],[9,180]]){const a=ang*Math.PI/180;
+  x.fillText(n,cx+Math.cos(a)*(r-88),cy+Math.sin(a)*(r-88));}
+ const s=now.getSeconds()+now.getMilliseconds()/1000,m=now.getMinutes()+s/60,h=(now.getHours()%12)+m/60;
+ const hand=(ang,len,w,col)=>{const a=ang-Math.PI/2;x.strokeStyle=col;x.lineWidth=w;x.lineCap="round";
+  x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*len,cy+Math.sin(a)*len);x.stroke();};
+ hand(h*Math.PI/6,185,24,WH);hand(m*Math.PI/30,275,15,WH);
+ if(!(now.getHours()>=23||now.getHours()<5))hand(s*Math.PI/30,300,6,OR);
+ x.fillStyle=OR;x.beginPath();x.arc(cx,cy,17,0,7);x.fill();
+ document.getElementById('digital').textContent=
+  String(now.getHours()).padStart(2,'0')+":"+String(now.getMinutes()).padStart(2,'0');
+ atmosphere(now.getHours());
+ requestAnimationFrame(drawClock);
+}
+function moonAge(d){const syn=29.53058867,ref=Date.UTC(2000,0,6,18,14);
+ return (((d-ref)/86400000)%syn+syn)%syn;}
+function drawMoon(){
+ const c=document.getElementById('moon'),x=c.getContext('2d'),age=moonAge(new Date());
+ const phase=age/29.53058867,img=x.createImageData(300,300);
+ let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+ const craters=Array.from({length:70},()=>({x:rnd()*2-1,y:rnd()*2-1,r:.03+rnd()*.1}));
+ for(let py=0;py<300;py++)for(let px=0;px<300;px++){
+  const dx=(px-150)/140,dy=(py-150)/140,d2=dx*dx+dy*dy,i=(py*300+px)*4;
+  if(d2>1){img.data[i+3]=0;continue;}
+  const z=Math.sqrt(1-d2),sun=Math.cos(phase*2*Math.PI);
+  let light=Math.max(0,dx*Math.sin(phase*2*Math.PI)*.9+z*Math.abs(sun)*.55);
+  if(phase>.5)light=Math.max(0,-dx*Math.sin((phase-.5)*2*Math.PI)*.9+z*Math.abs(sun)*.55);
+  let v=28+205*Math.min(1,light);
+  for(const cr of craters){const dd=(dx-cr.x)**2+(dy-cr.y)**2;if(dd<cr.r*cr.r)v*=.72;}
+  img.data[i]=v;img.data[i+1]=v;img.data[i+2]=v*.98;img.data[i+3]=255;}
+ x.putImageData(img,0,0);
+}
+function nthMonday(y,m,n){const f=new Date(y,m-1,1);return 1+((8-f.getDay())%7)+(n-1)*7;}
+function equinox(y,aut){return Math.floor((aut?23.2488:20.8431)+.242194*(y-1980)-Math.floor((y-1980)/4));}
+function holidays(y){const map=new Map(),add=(m,d)=>map.set(m+"-"+d,1);
+ add(1,1);add(1,nthMonday(y,1,2));add(2,11);add(2,23);add(3,equinox(y,0));add(4,29);
+ add(5,3);add(5,4);add(5,5);add(7,nthMonday(y,7,3));add(8,11);add(9,nthMonday(y,9,3));
+ add(9,equinox(y,1));add(10,nthMonday(y,10,2));add(11,3);add(11,23);
+ for(const k of[...map.keys()]){const[m,d]=k.split("-").map(Number),dt=new Date(y,m-1,d);
+  if(dt.getDay()===0){const s=new Date(y,m-1,d+1);while(map.has((s.getMonth()+1)+"-"+s.getDate()))s.setDate(s.getDate()+1);
+   if(s.getFullYear()===y)map.set((s.getMonth()+1)+"-"+s.getDate(),1);}}
+ return map;}
+function drawCal(){
+ const now=new Date(),cal=document.getElementById('cal');cal.innerHTML="";
+ for(const off of[-1,0,1]){
+  const base=new Date(now.getFullYear(),now.getMonth()+off,1),y=base.getFullYear(),m=base.getMonth()+1;
+  const hol=holidays(y),dim=new Date(y,m,0).getDate(),start=new Date(y,m-1,1).getDay();
+  let html=`<div class="month"><h2>${y}年${m}月</h2><div class="grid">`;
+  for(const wd of"日月火水木金土")html+=`<div class="wd">${wd}</div>`;
+  for(let i=0;i<start;i++)html+="<div></div>";
+  for(let d=1;d<=dim;d++){const dow=new Date(y,m-1,d).getDay(),isHol=hol.has(m+"-"+d);
+   const isToday=off===0&&d===now.getDate(),past=(off<0)||(off===0&&d<now.getDate());
+   const cls=[dow===0?"sun":dow===6?"sat":"",isHol?"hol":"",isToday?"today":"",past?"past":""].join(" ");
+   html+=`<div class="${cls}"><span>${d}</span></div>`;}
+  cal.innerHTML+=html+"</div></div>";}
+}
+async function weather(){
+ try{
+  const u="https://api.open-meteo.com/v1/forecast?latitude=35.79&longitude=139.90&current=temperature_2m,weather_code&hourly=precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=2";
+  const d=await(await fetch(u)).json(),now=new Date();
+  const code=d.current.weather_code;
+  const icon=code===0?"☀":code<=2?"⛅":code===3?"☁":code>=71&&code<=77?"❄":code>=95?"⛈":"🌧";
+  rainHours=[];
+  d.hourly.time.forEach((t,i)=>{const dt=new Date(t);
+   if(dt>now&&dt-now<24*3600e3&&d.hourly.precipitation_probability[i]>=50)rainHours.push(dt.getHours());});
+  let rain="雨の心配はなさそう";
+  if(rainHours.length){let a=rainHours[0],b=a;
+   for(const h of rainHours){if(h===b+1)b=h;else break;}
+   rain=`${a}-${b+1}時で雨かも！`;}
+  document.getElementById('weather').innerHTML=
+   `${icon} ${Math.round(d.current.temperature_2m)}°　<span style="color:${BL}">${Math.round(d.daily.temperature_2m_min[0])}°</span> / <span style="color:#ff5a50">${Math.round(d.daily.temperature_2m_max[0])}°</span><br><span class="rain">${rain}</span>`;
+ }catch(e){document.getElementById('weather').textContent="天気を取得できませんでした";}
+}
+let lines=[];
+async function boyaki(){
+ const h=new Date().getHours();
+ document.getElementById('tlabel').textContent=h>=5&&h<11?"朝のぼやき":h>=11&&h<17?"昼のつぶやき":h>=17&&h<23?"夜のひとりごと":"深夜の寝言";
+ try{const d=await(await fetch("https://raw.githubusercontent.com/wowkey-muse/boyaki-lines/refs/heads/main/lines.json?t="+Date.now())).json();
+  lines=d.lines.map(l=>l.text+(l.sub?" "+l.sub:""));}catch(e){}
+ if(!lines.length)lines=["急がば回れ。でも回りすぎ注意。"];
+ const text=lines.join("　―　")+"　―　";
+ document.getElementById('track').textContent=text+text;
+}
+document.getElementById('ticker').onclick=()=>{lines.push(lines.shift());boyakiRender();};
+function boyakiRender(){const text=lines.join("　―　")+"　―　";
+ const t=document.getElementById('track');t.textContent=text+text;
+ t.style.animation="none";void t.offsetWidth;t.style.animation="";}
+drawClock();drawMoon();drawCal();weather();boyaki();
+setInterval(weather,30*60e3);setInterval(boyaki,30*60e3);setInterval(drawCal,60e3);setInterval(drawMoon,3600e3);
+if('wakeLock' in navigator){const lock=()=>navigator.wakeLock.request('screen').catch(()=>{});
+ lock();document.addEventListener('visibilitychange',()=>{if(!document.hidden)lock();});}
+</script></body></html>
