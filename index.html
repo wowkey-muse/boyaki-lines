@@ -8,8 +8,8 @@
 html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-serif;color:#2B2B2B}
 #bg{position:fixed;inset:0;background:linear-gradient(180deg,#f5f2ea 0%,#888 45%,#000 78%)}
 #pattern{position:fixed;inset:0;opacity:.10;pointer-events:none}
-#boyaki{position:fixed;top:4dvh;left:3vw;width:52vw;overflow:hidden;white-space:nowrap;color:#2B2B2B}
-#boyaki .label{position:fixed;left:57vw;top:9dvh;color:#2B2B2B;font-weight:800;font-size:2.6dvh}
+#boyaki{position:fixed;top:7dvh;left:calc(6vw + env(safe-area-inset-left));width:52vw;overflow:hidden;white-space:nowrap;color:#2B2B2B}
+#boyaki .label{position:fixed;left:58vw;top:7dvh;color:#2B2B2B;font-weight:800;font-size:2.6dvh}
 #boyaki .track{display:block;width:max-content;font-weight:800;font-size:4.6dvh;will-change:transform}
 @keyframes scroll{from{transform:translateX(52vw)}to{transform:translateX(var(--dist,0))}}
 #weather{position:fixed;left:3vw;top:52dvh;font-weight:800;font-size:3.2dvh;line-height:1.5;color:#F3E6C8;text-shadow:0 1px 8px rgba(0,0,0,.5)}
@@ -33,11 +33,11 @@ html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-s
 #ver{position:fixed;right:8px;bottom:6px;font-size:12px;color:#777;z-index:9}
 </style></head><body>
 <div id="bg"></div>
-<img id="pattern" src="motif.png?v=27" style="position:fixed;left:2vw;top:0;height:100dvh;opacity:.28;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%)">
+<img id="pattern" src="motif.png?v=28" style="position:fixed;left:2vw;top:0;height:100dvh;opacity:.28;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%)">
 <div id="boyaki"><div class="track" id="track">読み込み中…</div><div class="label" id="tlabel">ぼやき</div></div>
 <div id="weather">天気を取得中…</div>
 <div id="clockwrap"><div id="digital">--:--</div><canvas id="clock" width="800" height="800"></canvas><div id="moonwrap"><canvas id="moon" width="400" height="400"></canvas><div id="moonname"></div></div></div>
-<div id="cal"></div><div id="ver">v27</div>
+<div id="cal"></div><div id="ver">v28</div>
 <script>
 let rainHours=[],raining=false;
 function mix(c1,c2,t){const p=c=>parseInt(c.slice(1),16);
