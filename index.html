@@ -9,21 +9,21 @@
 body{background:#08090c;color:#f0eee8;font-family:-apple-system,"Hiragino Sans",sans-serif;height:100dvh;overflow:hidden;transition:background 3s}
 #ticker{height:13dvh;background:#121214;border-bottom:3px solid #e67e22;display:flex;align-items:center;overflow:hidden;white-space:nowrap;cursor:pointer}
 #ticker .label{color:#e67e22;font-weight:800;font-size:3.2dvh;padding:0 2vw;flex:none}
-#ticker .track{display:inline-block;font-weight:800;font-size:5.2dvh;animation:scroll 40s linear infinite}
-@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+#ticker .track{display:inline-block;font-weight:800;font-size:5.2dvh;will-change:transform}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(var(--dist,0))}}
 #main{display:flex;height:87dvh}
-#left{width:44%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1dvh;padding:2dvh}
-#clock{width:min(38vw,62dvh);height:min(38vw,62dvh)}
-#digital{font-size:6dvh;font-weight:800;color:#e67e22;letter-spacing:.08em;transform:scaleY(.78)}
+#left{width:42%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1dvh;padding:2.5dvh 2dvh}
+#clock{width:min(34vw,52dvh);height:min(34vw,52dvh)}
+#digital{font-size:5dvh;font-weight:800;color:#e67e22;letter-spacing:.08em;transform:scaleY(.78)}
 #subrow{display:flex;align-items:center;gap:3vw}
 #moon{width:13dvh;height:13dvh}
 #weather{font-size:3.4dvh;font-weight:700;line-height:1.5}
 #weather .rain{color:#fff}
-#cal{width:56%;background:#e67e22;color:#141414;padding:2.2dvh 2.4vw;display:flex;flex-direction:column;justify-content:space-between}
-.month h2{font-size:3.6dvh;font-weight:900;margin-bottom:.6dvh}
+#cal{width:58%;overflow:hidden;background:#e67e22;color:#141414;padding:2.2dvh 2.4vw;display:flex;flex-direction:column;justify-content:space-between}
+.month h2{font-size:3dvh;font-weight:900;margin-bottom:.6dvh}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
-.grid div{font-size:3.1dvh;font-weight:700;padding:.55dvh 0;position:relative}
-.grid .wd{font-size:2.4dvh;color:#5a3a14}
+.grid div{font-size:2.55dvh;font-weight:700;padding:.32dvh 0;position:relative}
+.grid .wd{font-size:2dvh;color:#5a3a14}
 .grid .sun,.grid .sat,.grid .hol{color:#2e7ba6}
 .grid .past{opacity:.45}
 .grid .today span{background:#fff;border-radius:999px;padding:.1dvh 1.1vw}
@@ -39,10 +39,10 @@ body{background:#08090c;color:#f0eee8;font-family:-apple-system,"Hiragino Sans",
 <div id="ticker"><div class="label" id="tlabel">ぼやき</div><div class="track" id="track">読み込み中…</div></div>
 <div id="main">
  <div id="left">
+  <div id="subrow"><div id="weather">天気を取得中…</div>
+   <canvas id="moon" width="300" height="300"></canvas></div>
   <canvas id="clock" width="800" height="800"></canvas>
   <div id="digital">--:--</div>
-  <div id="subrow"><canvas id="moon" width="300" height="300"></canvas>
-   <div id="weather">天気を取得中…</div></div>
  </div>
  <div id="cal"></div>
 </div>
@@ -139,20 +139,30 @@ async function weather(){
    `${icon} ${Math.round(d.current.temperature_2m)}°　<span style="color:${BL}">${Math.round(d.daily.temperature_2m_min[0])}°</span> / <span style="color:#ff5a50">${Math.round(d.daily.temperature_2m_max[0])}°</span><br><span class="rain">${rain}</span>`;
  }catch(e){document.getElementById('weather').textContent="天気を取得できませんでした";}
 }
-let lines=[];
+let lines=[],lineIdx=0;
 async function boyaki(){
  const h=new Date().getHours();
  document.getElementById('tlabel').textContent=h>=5&&h<11?"朝のぼやき":h>=11&&h<17?"昼のつぶやき":h>=17&&h<23?"夜のひとりごと":"深夜の寝言";
  try{const d=await(await fetch("https://raw.githubusercontent.com/wowkey-muse/boyaki-lines/refs/heads/main/lines.json?t="+Date.now())).json();
   lines=d.lines.map(l=>l.text+(l.sub?" "+l.sub:""));}catch(e){}
  if(!lines.length)lines=["急がば回れ。でも回りすぎ注意。"];
- const text=lines.join("　―　")+"　―　";
- document.getElementById('track').textContent=text+text;
+ showLine();
 }
-document.getElementById('ticker').onclick=()=>{lines.push(lines.shift());boyakiRender();};
-function boyakiRender(){const text=lines.join("　―　")+"　―　";
- const t=document.getElementById('track');t.textContent=text+text;
- t.style.animation="none";void t.offsetWidth;t.style.animation="";}
+function showLine(){
+ const t=document.getElementById('track'),box=document.getElementById('ticker');
+ t.textContent=lines[lineIdx%lines.length];
+ t.style.animation="none";t.style.transform="translateX(0)";
+ requestAnimationFrame(()=>{
+  const avail=box.clientWidth-document.getElementById('tlabel').offsetWidth-40;
+  const over=t.scrollWidth-avail;
+  if(over>0){
+   t.style.setProperty('--dist',(-over)+"px");
+   const dur=Math.max(12,over/28);
+   t.style.animation=`scroll ${dur}s ease-in-out 1.5s infinite alternate`;
+  }});
+}
+document.getElementById('ticker').onclick=()=>{lineIdx++;showLine();};
+setInterval(()=>{lineIdx++;showLine();},45e3);
 drawClock();drawMoon();drawCal();weather();boyaki();
 setInterval(weather,30*60e3);setInterval(boyaki,30*60e3);setInterval(drawCal,60e3);setInterval(drawMoon,3600e3);
 if('wakeLock' in navigator){const lock=()=>navigator.wakeLock.request('screen').catch(()=>{});
