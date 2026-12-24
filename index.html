@@ -184,4 +184,4 @@ drawClock();drawMoon();drawCal();weather();boyaki();
 setInterval(weather,30*60e3);setInterval(boyaki,30*60e3);setInterval(drawCal,60e3);setInterval(drawMoon,3600e3);
 if('wakeLock' in navigator){const lock=()=>navigator.wakeLock.request('screen').catch(()=>{});
  lock();document.addEventListener('visibilitychange',()=>{if(!document.hidden)lock();});}
-</script></body></html>
+</script><div id="ver" style="position:fixed;right:8px;bottom:6px;font-size:12px;color:#888;z-index:9">v5</div></body></html>
