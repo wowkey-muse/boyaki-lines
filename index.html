@@ -10,18 +10,18 @@ body{background:#08090c;color:#f0eee8;font-family:-apple-system,"Hiragino Sans",
 #ticker{height:14dvh;flex-direction:column;align-items:stretch;justify-content:center;background:#121214;border-bottom:3px solid #e67e22;display:flex;overflow:hidden;white-space:nowrap;cursor:pointer}
 #ticker .label{color:#e67e22;font-weight:800;font-size:2.8dvh;padding:0 2vw;flex:none;text-align:left}
 #ticker .track{display:block;padding:0 2vw 0 4.5vw;overflow:hidden;text-align:left;font-weight:800;font-size:5.2dvh;will-change:transform}
-@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(var(--dist,0))}}
+@keyframes scroll{from{transform:translateX(100vw)}to{transform:translateX(var(--dist,0))}}
 #main{display:flex;height:86dvh}
-#left{width:42%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1dvh;padding:2.5dvh 2dvh}
-#clock{width:min(34vw,52dvh);height:min(34vw,52dvh)}
-#digital{font-size:3.2dvh;font-weight:800;color:#f0eee8;text-align:center;line-height:1.45}#digital b{color:#e67e22}
+#left{width:56%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1dvh;padding:2.5dvh 2dvh}
+#clock{width:min(40vw,54dvh);height:min(40vw,54dvh)}
+#digital{font-size:6.5dvh;font-weight:800;color:#e67e22;letter-spacing:.1em;transform:scaleY(.72);font-variant-numeric:tabular-nums}
 #subrow{display:flex;align-items:center;gap:3vw}
 #moon{width:13dvh;height:13dvh}
 #weather{font-size:3.4dvh;font-weight:700;line-height:1.5}
 #weather .rain{color:#fff}
-#cal{width:58%;overflow:hidden;background:#e67e22;color:#141414;padding:1.6dvh 2.4vw;display:flex;flex-direction:column;justify-content:space-between}
-.month{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}.month h2{font-size:2.5dvh;font-weight:900;margin-bottom:.6dvh;max-width:560px;margin-left:auto;margin-right:auto}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;max-width:560px;margin:0 auto;width:100%}
+#cal{width:44%;overflow:hidden;background:#e67e22;color:#141414;padding:1.6dvh 2.4vw;display:flex;flex-direction:column;justify-content:space-between}
+.month{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}.month h2{font-size:2.5dvh;font-weight:900;margin-bottom:.6dvh;max-width:430px;margin-left:auto;margin-right:auto}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;max-width:430px;margin:0 auto;width:100%}
 .grid div{font-size:2.2dvh;font-weight:700;padding:.18dvh 0;line-height:1.25;position:relative}
 .grid .wd{font-size:1.9dvh;color:#5a3a14}
 .grid .sun,.grid .sat,.grid .hol{color:#2e7ba6}
@@ -75,14 +75,8 @@ function drawClock(){
  hand(h*Math.PI/6,185,24,WH);hand(m*Math.PI/30,275,15,WH);
  if(!(now.getHours()>=23||now.getHours()<5))hand(s*Math.PI/30,300,6,OR);
  x.fillStyle=OR;x.beginPath();x.arc(cx,cy,17,0,7);x.fill();
- const wd="日月火水木金土"[now.getDay()];
- let holTxt="";
- outer:for(const yy of[now.getFullYear(),now.getFullYear()+1]){
-  const entries=[...holidays(yy).keys()].map(k=>{const[m,d]=k.split("-").map(Number);return new Date(yy,m-1,d);}).sort((a,b)=>a-b);
-  for(const dt of entries){const days=Math.round((dt-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
-   if(days>=0){holTxt=days===0?"今日は祝日":`次の祝日まであと<b>${days}</b>日`;break outer;}}}
- document.getElementById('digital').innerHTML=
-  `${now.getMonth()+1}月${now.getDate()}日（${wd}）<br>${holTxt}`;
+ document.getElementById('digital').textContent=
+  String(now.getHours()).padStart(2,'0')+":"+String(now.getMinutes()).padStart(2,'0')+":"+String(now.getSeconds()).padStart(2,'0');
  atmosphere(now.getHours());
  requestAnimationFrame(drawClock);
 }
@@ -95,14 +89,13 @@ function drawMoon(){
  img.onload=()=>{
   x.clearRect(0,0,300,300);x.save();
   x.beginPath();x.arc(150,150,140,0,7);x.clip();
-  x.drawImage(img,10,10,280,280);
-  // shadow for phase
-  const k=Math.cos(phase*2*Math.PI);
-  x.fillStyle="rgba(5,6,10,0.88)";
-  x.beginPath();
-  if(phase<.5){x.arc(150,150,140,Math.PI/2,Math.PI*1.5);x.ellipse(150,150,Math.abs(k)*140,140,0,Math.PI*1.5,Math.PI/2,k>0);}
-  else{x.arc(150,150,140,-Math.PI/2,Math.PI/2);x.ellipse(150,150,Math.abs(k)*140,140,0,Math.PI/2,Math.PI*1.5,k>0);}
-  x.fill();x.restore();
+  x.drawImage(img,10,10,280,280);x.restore();
+  const id=x.getImageData(0,0,300,300),k=Math.cos(phase*2*Math.PI);
+  for(let py=0;py<300;py++)for(let px=0;px<300;px++){
+   const dx=(px-150)/140,dy=(py-150)/140,d2=dx*dx+dy*dy;if(d2>1)continue;
+   const z=Math.sqrt(1-d2),lit=phase<.5?dx>k*z:dx<-k*z;
+   if(!lit){const i=(py*300+px)*4;id.data[i]*=.12;id.data[i+1]*=.12;id.data[i+2]*=.14;}}
+  x.putImageData(id,0,0);
  };
  img.src="https://upload.wikimedia.org/wikipedia/commons/e/e1/FullMoon2010.jpg";
  const names=["新月","三日月","上弦の月","十三夜","満月","寝待月","下弦の月","有明月"];
@@ -165,13 +158,12 @@ function showLine(){
  t.textContent=lines[lineIdx%lines.length];
  t.style.animation="none";t.style.transform="translateX(0)";
  requestAnimationFrame(()=>{
-  const avail=box.clientWidth-90;
-  const over=t.scrollWidth-avail;
-  if(over>0){
-   t.style.setProperty('--dist',(-over)+"px");
-   const dur=Math.max(12,over/28);
-   t.style.animation=`scroll ${dur}s ease-in-out 1.5s infinite alternate`;
-  }});
+  const avail=box.clientWidth;
+  const dist=t.scrollWidth+avail;
+  t.style.setProperty('--dist',(-dist)+"px");
+  const dur=Math.max(10,dist/90);
+  t.style.animation=`scroll ${dur}s linear infinite`;
+  });
 }
 document.getElementById('ticker').onclick=()=>{lineIdx++;showLine();};
 setInterval(()=>{lineIdx++;showLine();},45e3);
@@ -179,4 +171,4 @@ drawClock();drawMoon();drawCal();weather();boyaki();setTimeout(()=>{if(document.
 setInterval(weather,30*60e3);setInterval(boyaki,30*60e3);setInterval(drawCal,60e3);setInterval(drawMoon,3600e3);
 if('wakeLock' in navigator){const lock=()=>navigator.wakeLock.request('screen').catch(()=>{});
  lock();document.addEventListener('visibilitychange',()=>{if(!document.hidden)lock();});}
-</script><div id="ver" style="position:fixed;right:8px;bottom:6px;font-size:12px;color:#888;z-index:9">v6</div></body></html>
+</script><div id="ver" style="position:fixed;right:8px;bottom:6px;font-size:12px;color:#888;z-index:9">v7</div></body></html>
