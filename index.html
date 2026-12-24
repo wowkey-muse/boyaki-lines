@@ -7,11 +7,11 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#08090c;color:#f0eee8;font-family:-apple-system,"Hiragino Sans",sans-serif;height:100dvh;overflow:hidden;transition:background 3s}
-#ticker{height:13dvh;background:#121214;border-bottom:3px solid #e67e22;display:flex;align-items:center;overflow:hidden;white-space:nowrap;cursor:pointer}
-#ticker .label{color:#e67e22;font-weight:800;font-size:3.2dvh;padding:0 2vw;flex:none}
-#ticker .track{display:inline-block;font-weight:800;font-size:5.2dvh;will-change:transform}
+#ticker{height:16dvh;flex-direction:column;align-items:stretch;justify-content:center;background:#121214;border-bottom:3px solid #e67e22;display:flex;align-items:center;overflow:hidden;white-space:nowrap;cursor:pointer}
+#ticker .label{color:#e67e22;font-weight:800;font-size:2.8dvh;padding:0 2vw;flex:none}
+#ticker .track{display:block;padding:0 2vw;overflow:hidden;font-weight:800;font-size:5.2dvh;will-change:transform}
 @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(var(--dist,0))}}
-#main{display:flex;height:87dvh}
+#main{display:flex;height:84dvh}
 #left{width:42%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1dvh;padding:2.5dvh 2dvh}
 #clock{width:min(34vw,52dvh);height:min(34vw,52dvh)}
 #digital{font-size:5dvh;font-weight:800;color:#e67e22;letter-spacing:.08em;transform:scaleY(.78)}
@@ -20,9 +20,9 @@ body{background:#08090c;color:#f0eee8;font-family:-apple-system,"Hiragino Sans",
 #weather{font-size:3.4dvh;font-weight:700;line-height:1.5}
 #weather .rain{color:#fff}
 #cal{width:58%;overflow:hidden;background:#e67e22;color:#141414;padding:2.2dvh 2.4vw;display:flex;flex-direction:column;justify-content:space-between}
-.month h2{font-size:3dvh;font-weight:900;margin-bottom:.6dvh}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
-.grid div{font-size:2.55dvh;font-weight:700;padding:.32dvh 0;position:relative}
+.month h2{font-size:3dvh;font-weight:900;margin-bottom:.6dvh;max-width:560px;margin-left:auto;margin-right:auto}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;max-width:560px;margin:0 auto;width:100%}
+.grid div{font-size:2.8dvh;font-weight:700;padding:.32dvh 0;position:relative}
 .grid .wd{font-size:2dvh;color:#5a3a14}
 .grid .sun,.grid .sat,.grid .hol{color:#2e7ba6}
 .grid .past{opacity:.45}
@@ -128,13 +128,14 @@ async function weather(){
   const d=await(await fetch(u)).json(),now=new Date();
   const code=d.current.weather_code;
   const icon=code===0?"☀":code<=2?"⛅":code===3?"☁":code>=71&&code<=77?"❄":code>=95?"⛈":"🌧";
-  rainHours=[];
+  rainHours=[];let rainStart=null;
   d.hourly.time.forEach((t,i)=>{const dt=new Date(t);
-   if(dt>now&&dt-now<24*3600e3&&d.hourly.precipitation_probability[i]>=50)rainHours.push(dt.getHours());});
+   if(dt>now&&dt-now<24*3600e3&&d.hourly.precipitation_probability[i]>=50){rainHours.push(dt.getHours());if(!rainStart)rainStart=dt;}});
   let rain="雨の心配はなさそう";
   if(rainHours.length){let a=rainHours[0],b=a;
    for(const h of rainHours){if(h===b+1)b=h;else break;}
-   rain=`${a}-${b+1}時で雨かも！`;}
+   const day=rainStart.getDate()!==now.getDate()?"明日":"今日";
+   rain=`${day}${a}-${b+1}時で雨かも！`;}
   document.getElementById('weather').innerHTML=
    `${icon} ${Math.round(d.current.temperature_2m)}°　<span style="color:${BL}">${Math.round(d.daily.temperature_2m_min[0])}°</span> / <span style="color:#ff5a50">${Math.round(d.daily.temperature_2m_max[0])}°</span><br><span class="rain">${rain}</span>`;
  }catch(e){document.getElementById('weather').textContent="天気を取得できませんでした";}
@@ -153,7 +154,7 @@ function showLine(){
  t.textContent=lines[lineIdx%lines.length];
  t.style.animation="none";t.style.transform="translateX(0)";
  requestAnimationFrame(()=>{
-  const avail=box.clientWidth-document.getElementById('tlabel').offsetWidth-40;
+  const avail=box.clientWidth-40;
   const over=t.scrollWidth-avail;
   if(over>0){
    t.style.setProperty('--dist',(-over)+"px");
