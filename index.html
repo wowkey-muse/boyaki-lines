@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>スタンバイ</title>
+<title>スタンバイ</title><link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100dvh;overflow:hidden;font-family:-apple-system,"Hiragino Sans",sans-serif;color:#f0eee8}
@@ -10,15 +10,15 @@ html,body{height:100dvh;overflow:hidden;font-family:-apple-system,"Hiragino Sans
 #pattern{position:fixed;inset:0;opacity:.10;pointer-events:none}
 #boyaki{position:fixed;top:4dvh;left:3vw;width:52vw;overflow:hidden;white-space:nowrap;color:#141414}
 #boyaki .label{color:#c25e10;font-weight:800;font-size:2.6dvh}
-#boyaki .track{display:block;font-weight:800;font-size:4.6dvh;padding-left:1.5em;will-change:transform}
+#boyaki .track{display:block;font-family:'Shippori Mincho B1',serif;font-weight:800;font-size:4.6dvh;padding-left:1.5em;will-change:transform}
 @keyframes scroll{from{transform:translateX(52vw)}to{transform:translateX(var(--dist,0))}}
 #weather{position:fixed;left:3vw;top:34dvh;font-weight:800;font-size:3.2dvh;line-height:1.5;color:#f0eee8;text-shadow:0 1px 8px rgba(0,0,0,.5)}
-#moonwrap{position:fixed;right:26vw;top:16dvh;text-align:center}
-#moon{width:24dvh;height:24dvh;filter:drop-shadow(0 6px 24px rgba(0,0,0,.45))}
+#moonwrap{text-align:center;margin-top:1dvh}
+#moon{width:24dvh;height:24dvh;-webkit-mask-image:radial-gradient(circle,#000 62%,transparent 71%);mask-image:radial-gradient(circle,#000 62%,transparent 71%)}
 #moonname{font-weight:800;font-size:2.6dvh;color:#f0eee8;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 #clockwrap{position:fixed;right:3vw;top:3dvh;text-align:center;color:#141414}
 #digital{font-size:7dvh;font-weight:800;letter-spacing:.08em;transform:scaleY(.75);font-variant-numeric:tabular-nums}
-#clock{width:34dvh;height:34dvh}
+#clock{width:24dvh;height:24dvh}
 #cal{position:fixed;left:0;right:0;bottom:2dvh;display:flex;justify-content:space-around;padding:0 2vw}
 .month{width:30%}
 .month h2{font-size:3dvh;font-weight:800;margin-bottom:.8dvh;color:#f0eee8}
@@ -33,18 +33,16 @@ html,body{height:100dvh;overflow:hidden;font-family:-apple-system,"Hiragino Sans
 #ver{position:fixed;right:8px;bottom:6px;font-size:12px;color:#777;z-index:9}
 </style></head><body>
 <div id="bg"></div>
-<svg id="pattern" width="100%" height="100%"><defs>
-<pattern id="sei" width="56" height="28" patternUnits="userSpaceOnUse">
-<g fill="none" stroke="#000" stroke-width="1.4">
-<circle cx="0" cy="28" r="28"/><circle cx="0" cy="28" r="19"/><circle cx="0" cy="28" r="10"/>
-<circle cx="56" cy="28" r="28"/><circle cx="56" cy="28" r="19"/><circle cx="56" cy="28" r="10"/>
-<circle cx="28" cy="28" r="28"/><circle cx="28" cy="28" r="19"/><circle cx="28" cy="28" r="10"/>
-</g></pattern></defs><rect width="100%" height="100%" fill="url(#sei)"/></svg>
-<div id="boyaki"><div class="label" id="tlabel">ぼやき</div><div class="track" id="track">読み込み中…</div></div>
+<svg id="pattern" style="position:fixed;left:16vw;top:22dvh;width:44dvh;height:44dvh;opacity:.13;pointer-events:none" viewBox="0 0 200 200">
+<g fill="none" stroke="#000" stroke-width="1.6">
+<circle cx="100" cy="200" r="95"/><circle cx="100" cy="200" r="72"/><circle cx="100" cy="200" r="49"/><circle cx="100" cy="200" r="26"/>
+<circle cx="5" cy="200" r="95"/><circle cx="5" cy="200" r="72"/><circle cx="5" cy="200" r="49"/>
+<circle cx="195" cy="200" r="95"/><circle cx="195" cy="200" r="72"/><circle cx="195" cy="200" r="49"/>
+</g></svg>
+<div id="boyaki"><div class="track" id="track">読み込み中…</div><div class="label" id="tlabel">ぼやき</div></div>
 <div id="weather">天気を取得中…</div>
-<div id="moonwrap"><canvas id="moon" width="400" height="400"></canvas><div id="moonname"></div></div>
-<div id="clockwrap"><div id="digital">--:--:--</div><canvas id="clock" width="800" height="800"></canvas></div>
-<div id="cal"></div><div id="ver">v11</div>
+<div id="clockwrap"><div id="digital">--:--</div><canvas id="clock" width="800" height="800"></canvas><div id="moonwrap"><canvas id="moon" width="400" height="400"></canvas><div id="moonname"></div></div></div>
+<div id="cal"></div><div id="ver">v12</div>
 <script>
 let rainHours=[],raining=false;
 function mix(c1,c2,t){const p=c=>parseInt(c.slice(1),16);
@@ -86,7 +84,7 @@ function drawClock(){
   hand(s/60*2*Math.PI-Math.PI/2,R*.86,6,"#c25e10");
  x.fillStyle="#c25e10";x.beginPath();x.arc(cx,cy,20,0,7);x.fill();
  document.getElementById('digital').textContent=
-  [now.getHours(),now.getMinutes(),now.getSeconds()].map(v=>String(v).padStart(2,'0')).join(":");
+  [now.getHours(),now.getMinutes()].map(v=>String(v).padStart(2,'0')).join(":");
  atmosphere(now.getHours()+now.getMinutes()/60);
  requestAnimationFrame(drawClock);
 }
