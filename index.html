@@ -8,8 +8,7 @@
 html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-serif;color:#2B2B2B}
 #bg{position:fixed;inset:0;background:linear-gradient(180deg,#f5f2ea 0%,#888 45%,#000 78%)}
 #pattern{position:fixed;inset:0;opacity:.10;pointer-events:none}
-#boyaki{position:fixed;top:7dvh;left:calc(6vw + env(safe-area-inset-left));width:52vw;overflow:hidden;white-space:nowrap;color:#2B2B2B}
-#boyaki .label{position:fixed;left:68vw;top:4dvh;color:#2B2B2B;font-weight:800;font-size:2.6dvh}
+#boyaki{position:fixed;top:7dvh;left:calc(6vw + env(safe-area-inset-left));width:52vw;height:6dvh;overflow:hidden;white-space:nowrap;color:#2B2B2B}
 #boyaki .track{display:block;width:max-content;font-weight:800;font-size:4.6dvh;will-change:transform}
 @keyframes scroll{from{transform:translateX(52vw)}to{transform:translateX(var(--dist,0))}}
 #weather{position:fixed;left:20vw;top:52dvh;font-weight:800;font-size:3.2dvh;line-height:1.5;color:#F3E6C8;text-shadow:0 1px 8px rgba(0,0,0,.5)}
@@ -33,11 +32,11 @@ html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-s
 #ver{position:fixed;right:8px;bottom:6px;font-size:12px;color:#777;z-index:9}
 </style></head><body>
 <div id="bg"></div>
-<img id="pattern" src="motif.png?v=29" style="position:fixed;left:2vw;top:0;height:100dvh;opacity:.28;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%)">
-<div id="boyaki"><div class="track" id="track">読み込み中…</div><div class="label" id="tlabel">ぼやき</div></div>
+<img id="pattern" src="motif.png?v=30" style="position:fixed;left:2vw;top:0;height:100dvh;opacity:.28;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%)">
+<div id="boyaki"><div class="track" id="track">読み込み中…</div></div>
 <div id="weather">天気を取得中…</div>
 <div id="clockwrap"><div id="digital">--:--</div><canvas id="clock" width="800" height="800"></canvas><div id="moonwrap"><canvas id="moon" width="400" height="400"></canvas><div id="moonname"></div></div></div>
-<div id="cal"></div><div id="ver">v29</div>
+<div id="cal"></div><div id="ver">v30</div>
 <script>
 let rainHours=[],raining=false;
 function mix(c1,c2,t){const p=c=>parseInt(c.slice(1),16);
@@ -160,30 +159,43 @@ async function weather(){
     </div>`;
  }catch(e){document.getElementById('weather').textContent="天気を取得できませんでした";}
 }
-let lines=[],lineIdx=0;
+let lines=[],lineIdx=0,flipTimer=null;
 async function boyaki(){
- const h=new Date().getHours();
- document.getElementById('tlabel').textContent=h>=5&&h<11?"朝のぼやき":h>=11&&h<17?"昼のつぶやき":h>=17&&h<23?"夜のひとりごと":"深夜の寝言";
  try{const d=await(await fetch("https://raw.githubusercontent.com/wowkey-muse/boyaki-lines/refs/heads/main/lines.json?t="+Date.now())).json();
   lines=d.lines.map(l=>l.text+(l.sub?" "+l.sub:""));}catch(e){}
  if(!lines.length)lines=["急がば回れ。でも回りすぎ注意。"];
  showLine();
 }
+function titleNow(){const h=new Date().getHours();
+ return h>=5&&h<11?"朝のぼやき":h>=11&&h<17?"昼のつぶやき":h>=17&&h<23?"夜のひとりごと":"深夜の寝言";}
+function splitText(t,text,boxW){
+ t.textContent=text;
+ if(t.scrollWidth<=boxW)return[text];
+ let lo=1,hi=text.length;
+ while(lo<hi){const mid=(lo+hi+1)>>1;t.textContent=text.slice(0,mid);
+  if(t.scrollWidth<=boxW)lo=mid;else hi=mid-1;}
+ return[text.slice(0,lo),text.slice(lo)];
+}
 function showLine(){
  const t=document.getElementById('track');
- t.textContent=lines[lineIdx%lines.length];
- t.getAnimations().forEach(a=>a.cancel());
- requestAnimationFrame(()=>{
-  const w=t.scrollWidth,boxW=window.innerWidth*.52;
-  const over=Math.max(0,w-boxW+40);
-  const enter=boxW*.85/55*1000,exit=(over+boxW)/55*1000,total=enter+5000+exit;
+ clearTimeout(flipTimer);
+ const boxW=window.innerWidth*.52;
+ const parts=splitText(t,lines[lineIdx%lines.length],boxW);
+ const seq=[[titleNow(),3000],...parts.map(x=>[x,5000])];
+ let i=0;
+ const step=()=>{
+  const [text,ms]=seq[i%seq.length];
+  t.textContent=text;
   t.animate([
-   {transform:`translateX(${boxW*.85}px)`,opacity:0,offset:0},
-   {transform:"translateX(0)",opacity:1,offset:enter/total},
-   {transform:"translateX(0)",opacity:1,offset:(enter+5000)/total},
-   {transform:`translateX(${-(over+boxW)}px)`,opacity:1,offset:1}
-  ],{duration:total,iterations:Infinity,easing:"linear"});
- });
+   {transform:"translateY(100%)",opacity:0},
+   {transform:"translateY(0)",opacity:1,offset:.18},
+   {transform:"translateY(0)",opacity:1,offset:.85},
+   {transform:"translateY(-100%)",opacity:0}
+  ],{duration:ms,easing:"ease-in-out"});
+  i++;
+  flipTimer=setTimeout(step,ms);
+ };
+ step();
 }
 document.getElementById('boyaki').onclick=()=>{lineIdx++;showLine();};
 setInterval(()=>{lineIdx++;showLine();},60e3);
