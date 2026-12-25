@@ -20,10 +20,10 @@ html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-s
 #clock{width:40dvh;height:40dvh}
 #cal{position:fixed;left:0;right:0;bottom:2dvh;display:flex;justify-content:space-around;padding:0 2vw}
 .month{width:30%}
-.month h2{font-size:3dvh;font-weight:800;margin-bottom:.8dvh;color:#F3E6C8}
+.month h2{font-size:2.6dvh;font-weight:800;margin-top:.6dvh;color:#F3E6C8;text-align:center;letter-spacing:.08em}
 .month h2 span{color:#e67e22}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
-.grid div{font-size:2.7dvh;font-weight:600;padding:.35dvh 0;color:#F3E6C8}
+.grid div{font-size:3dvh;font-weight:800;padding:.35dvh 0;color:#F3E6C8}
 .grid .wd{font-size:2dvh;color:#9a9a94}
 .grid .past{opacity:.32}
 .grid .we{color:#8FB8E8}
@@ -32,11 +32,11 @@ html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-s
 #ver{position:fixed;right:8px;bottom:6px;font-size:12px;color:#777;z-index:9}
 </style></head><body>
 <div id="bg"></div>
-<img id="pattern" src="motif.png?v=37" style="position:fixed;left:2vw;top:0;height:100dvh;opacity:.28;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%)">
+<img id="pattern" src="motif.png?v=38" style="position:fixed;left:2vw;top:0;height:100dvh;opacity:.28;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%)">
 <div id="boyaki"><div class="track" id="track">読み込み中…</div><div class="track" id="track2" style="position:absolute;top:0;left:0;opacity:0"></div></div>
 <div id="weather">天気を取得中…</div>
 <div id="clockwrap"><canvas id="clock" width="800" height="800"></canvas><div id="moonwrap"><canvas id="moon" width="400" height="400"></canvas><div id="moonname"></div></div></div>
-<div id="cal"></div><div id="ver">v37</div>
+<div id="cal"></div><div id="ver">v38</div>
 <script>
 let rainHours=[],raining=false;
 function mix(c1,c2,t){const p=c=>parseInt(c.slice(1),16);
@@ -84,7 +84,7 @@ function drawClock(){
 function moonAge(d){const syn=29.53058867,ref=Date.UTC(2000,0,6,18,14);
  return (((d-ref)/86400000)%syn+syn)%syn;}
 function drawMoon(){
- const c=document.getElementById('moon'),x=c.getContext('2d');
+ const c=document.getElementById('moon2')||document.getElementById('moon'),x=c.getContext('2d');
  const phase=moonAge(new Date())/29.53058867;
  const img=new Image();img.crossOrigin="anonymous";
  img.onload=()=>{x.clearRect(0,0,400,400);x.save();
@@ -98,7 +98,7 @@ function drawMoon(){
   x.putImageData(id,0,0);};
  img.src="https://upload.wikimedia.org/wikipedia/commons/e/e1/FullMoon2010.jpg";
  const names=["新月","三日月","上弦の月","十三夜","満月","寝待月","下弦の月","有明月"];
- document.getElementById('moonname').textContent=names[Math.floor(((phase+1/16)%1)*8)];
+ const mn=document.getElementById('moonname');if(mn)mn.textContent=names[Math.floor(((phase+1/16)%1)*8)];
 }
 function nthMonday(y,m,n){const d=new Date(y,m,1);let c=0;
  while(true){if(d.getDay()===1&&++c===n)return d.getDate();d.setDate(d.getDate()+1);}}
@@ -120,14 +120,14 @@ function drawCal(){
   const base=new Date(now.getFullYear(),now.getMonth()+off,1);
   const y=base.getFullYear(),m=base.getMonth(),hol=holidays(y);
   const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
-  let html=`<div class="month"><h2><span style="color:#F3E6C8">${y}年</span> <span>${m+1}月</span></h2><div class="grid">`;
-  "日月火水木金土".split("").forEach(w=>html+=`<div class="wd">${w}</div>`);
+  let html=`<div class="month"><div class="grid">`;
+  "SMTWTFS".split("").forEach(w=>html+=`<div class="wd">${w}</div>`);
   for(let i=0;i<first;i++)html+="<div></div>";
   for(let d=1;d<=days;d++){const dt=new Date(y,m,d),wd=dt.getDay();
    const isHol=hol.has((m+1)+"-"+d),isToday=off===0&&d===now.getDate();
    const past=dt<new Date(now.getFullYear(),now.getMonth(),now.getDate());
    html+=`<div class="${isToday?"today":isHol?"hol":wd===0||wd===6?"we":""}${past&&!isToday?" past":""}">${d}</div>`;}
-  cal.innerHTML+=html+"</div></div>";}
+  cal.innerHTML+=html+`</div><h2>${y}.${m+1}</h2></div>`;}
 }
 async function weather(){
  try{
@@ -146,14 +146,14 @@ async function weather(){
   const lo=d.daily.temperature_2m_min[0],hi=d.daily.temperature_2m_max[0],cur=d.current.temperature_2m;
   const pct=Math.max(0,Math.min(100,(cur-lo)/(hi-lo)*100));
   document.getElementById('weather').innerHTML=
-   `<div style="display:flex;align-items:flex-end;gap:2vw">
+   `<div style="display:flex;align-items:center;gap:2vw">
      <div>${rain}</div>
      <div style="display:flex;align-items:center;gap:1vw;width:22vw">
       <span style="color:#8FB8E8">${Math.round(lo)}°</span>
       <div style="position:relative;flex:1;height:7px;border-radius:4px;background:linear-gradient(90deg,#4fa8c9,#e67e22)">
        <div style="position:absolute;left:${pct}%;top:50%;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid #e67e22;transform:translate(-50%,-50%)"></div></div>
       <span style="color:#ff8a7a">${Math.round(hi)}°</span></div>
-     <span style="font-size:7dvh">${icon}</span>
+     <canvas id="moon2" width="400" height="400" style="width:7dvh;height:7dvh"></canvas><span style="font-size:7dvh;line-height:1">${icon}</span>
      <span style="font-size:6.5dvh;font-weight:900">${Math.round(cur)}°</span>
     </div>`;
  }catch(e){document.getElementById('weather').textContent="天気を取得できませんでした";}
@@ -199,7 +199,7 @@ function showLine(){
 }
 document.getElementById('boyaki').onclick=()=>{lineIdx++;showLine();};
 setInterval(()=>{lineIdx++;showLine();},60e3);
-drawClock();drawMoon();drawCal();weather();boyaki();
+drawClock();drawMoon();drawCal();weather().then(drawMoon);boyaki();
 setInterval(()=>{weather();drawCal();drawMoon();},30*60e3);
 let wakeLock=null;
 async function keepAwake(){
