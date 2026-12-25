@@ -11,13 +11,13 @@ html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-s
 #boyaki{position:fixed;top:3dvh;left:2vw;width:68vw;height:6dvh;overflow:hidden;white-space:nowrap;color:#2B2B2B}
 #boyaki .track{display:block;width:max-content;font-weight:800;font-size:4.6dvh;will-change:transform}
 @keyframes scroll{from{transform:translateX(52vw)}to{transform:translateX(var(--dist,0))}}
-#weather{position:fixed;left:20vw;top:52dvh;font-weight:800;font-size:3.2dvh;line-height:1.5;color:#F3E6C8;text-shadow:0 1px 8px rgba(0,0,0,.5)}
-#moonwrap{text-align:center;margin-top:1dvh}
+#weather{position:fixed;right:3vw;top:52dvh;font-weight:800;font-size:3.2dvh;line-height:1.5;color:#F3E6C8;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+#moonwrap{display:none}
 #moon{width:18dvh;height:18dvh;-webkit-mask-image:radial-gradient(circle,#000 62%,transparent 71%);mask-image:radial-gradient(circle,#000 62%,transparent 71%)}
 #moonname{font-weight:800;font-size:2.6dvh;color:#000;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 #clockwrap{position:fixed;right:7vw;top:3dvh;text-align:center;color:#2B2B2B}
 #digital{color:#2B2B2B;font-family:Rajdhani,sans-serif;font-size:7.5dvh;font-weight:600;letter-spacing:.06em;transform:scaleY(1.18);font-variant-numeric:tabular-nums}
-#clock{width:24dvh;height:24dvh}
+#clock{width:18dvh;height:18dvh}
 #cal{position:fixed;left:0;right:0;bottom:2dvh;display:flex;justify-content:space-around;padding:0 2vw}
 .month{width:30%}
 .month h2{font-size:3dvh;font-weight:800;margin-bottom:.8dvh;color:#F3E6C8}
@@ -32,11 +32,11 @@ html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-s
 #ver{position:fixed;right:8px;bottom:6px;font-size:12px;color:#777;z-index:9}
 </style></head><body>
 <div id="bg"></div>
-<img id="pattern" src="motif.png?v=35" style="position:fixed;left:2vw;top:0;height:100dvh;opacity:.28;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%)">
+<img id="pattern" src="motif.png?v=36" style="position:fixed;left:2vw;top:0;height:100dvh;opacity:.28;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%)">
 <div id="boyaki"><div class="track" id="track">読み込み中…</div><div class="track" id="track2" style="position:absolute;top:0;left:0;opacity:0"></div></div>
 <div id="weather">天気を取得中…</div>
 <div id="clockwrap"><canvas id="clock" width="800" height="800"></canvas><div id="moonwrap"><canvas id="moon" width="400" height="400"></canvas><div id="moonname"></div></div></div>
-<div id="cal"></div><div id="ver">v35</div>
+<div id="cal"></div><div id="ver">v36</div>
 <script>
 let rainHours=[],raining=false;
 function mix(c1,c2,t){const p=c=>parseInt(c.slice(1),16);
