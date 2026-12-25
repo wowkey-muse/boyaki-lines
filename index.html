@@ -11,7 +11,7 @@ html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-s
 #boyaki{position:fixed;top:3dvh;left:2vw;width:68vw;height:6dvh;overflow:hidden;white-space:nowrap;color:#2B2B2B}
 #boyaki .track{display:block;width:max-content;font-weight:800;font-size:4.6dvh;will-change:transform}
 @keyframes scroll{from{transform:translateX(52vw)}to{transform:translateX(var(--dist,0))}}
-#weather{position:fixed;right:3vw;top:52dvh;font-weight:800;font-size:3.2dvh;line-height:1.5;color:#F3E6C8;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+#weather{position:fixed;right:1vw;top:44dvh;font-weight:800;font-size:3.2dvh;line-height:1.5;color:#F3E6C8;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 #moonwrap{display:none}
 #moon{width:18dvh;height:18dvh;-webkit-mask-image:radial-gradient(circle,#000 62%,transparent 71%);mask-image:radial-gradient(circle,#000 62%,transparent 71%)}
 #moonname{font-weight:800;font-size:2.6dvh;color:#000;text-shadow:0 1px 8px rgba(0,0,0,.6)}
@@ -32,11 +32,11 @@ html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-s
 #ver{position:fixed;right:8px;bottom:6px;font-size:12px;color:#777;z-index:9}
 </style></head><body>
 <div id="bg"></div>
-<img id="pattern" src="motif.png?v=40" style="position:fixed;left:2vw;top:0;height:100dvh;opacity:.28;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%)">
+<img id="pattern" src="motif.png?v=41" style="position:fixed;left:2vw;top:0;height:100dvh;opacity:.28;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%)">
 <div id="boyaki"><div class="track" id="track">読み込み中…</div><div class="track" id="track2" style="position:absolute;top:0;left:0;opacity:0"></div></div>
 <div id="weather">天気を取得中…</div>
 <div id="clockwrap"><canvas id="clock" width="800" height="800"></canvas><div id="moonwrap"><canvas id="moon" width="400" height="400"></canvas><div id="moonname"></div></div></div>
-<div id="cal"></div><div id="ver">v40</div>
+<div id="cal"></div><div id="ver">v41</div>
 <script>
 let rainHours=[],raining=false;
 function mix(c1,c2,t){const p=c=>parseInt(c.slice(1),16);
@@ -154,7 +154,7 @@ async function weather(){
        <div style="position:absolute;left:${pct}%;top:50%;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid #e67e22;transform:translate(-50%,-50%)"></div></div>
       <span style="color:#ff8a7a">${Math.round(hi)}°</span></div>
      <canvas id="moon2" width="400" height="400" style="width:11dvh;height:11dvh"></canvas><span style="font-size:11dvh;line-height:1">${icon}</span>
-     <span style="font-size:11dvh;line-height:1;font-weight:900">${Math.round(cur)}°</span>
+     <span style="font-family:Rajdhani,sans-serif;font-size:11dvh;line-height:1;font-weight:500;letter-spacing:.02em">${Math.round(cur)}°</span>
     </div>`;
  }catch(e){document.getElementById('weather').textContent="天気を取得できませんでした";}
 }
