@@ -32,11 +32,11 @@ html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-s
 #ver{position:fixed;right:8px;bottom:6px;font-size:12px;color:#777;z-index:9}
 </style></head><body>
 <div id="bg"></div>
-<img id="pattern" src="motif.png?v=30" style="position:fixed;left:2vw;top:0;height:100dvh;opacity:.28;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%)">
+<img id="pattern" src="motif.png?v=31" style="position:fixed;left:2vw;top:0;height:100dvh;opacity:.28;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%)">
 <div id="boyaki"><div class="track" id="track">読み込み中…</div></div>
 <div id="weather">天気を取得中…</div>
 <div id="clockwrap"><div id="digital">--:--</div><canvas id="clock" width="800" height="800"></canvas><div id="moonwrap"><canvas id="moon" width="400" height="400"></canvas><div id="moonname"></div></div></div>
-<div id="cal"></div><div id="ver">v30</div>
+<div id="cal"></div><div id="ver">v31</div>
 <script>
 let rainHours=[],raining=false;
 function mix(c1,c2,t){const p=c=>parseInt(c.slice(1),16);
@@ -181,19 +181,20 @@ function showLine(){
  clearTimeout(flipTimer);
  const boxW=window.innerWidth*.52;
  const parts=splitText(t,lines[lineIdx%lines.length],boxW);
- const seq=[[titleNow(),3000],...parts.map(x=>[x,5000])];
+ const seq=[[titleNow(),3000],...parts.map(x=>[x,7000])];
  let i=0;
  const step=()=>{
   const [text,ms]=seq[i%seq.length];
   t.textContent=text;
+  const flip=600;
   t.animate([
    {transform:"translateY(100%)",opacity:0},
-   {transform:"translateY(0)",opacity:1,offset:.18},
-   {transform:"translateY(0)",opacity:1,offset:.85},
+   {transform:"translateY(0)",opacity:1,offset:flip/ms},
+   {transform:"translateY(0)",opacity:1,offset:1-flip/ms},
    {transform:"translateY(-100%)",opacity:0}
   ],{duration:ms,easing:"ease-in-out"});
   i++;
-  flipTimer=setTimeout(step,ms);
+  flipTimer=setTimeout(step,ms-flip);
  };
  step();
 }
