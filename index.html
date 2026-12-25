@@ -32,11 +32,11 @@ html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-s
 #ver{position:fixed;right:8px;bottom:6px;font-size:12px;color:#777;z-index:9}
 </style></head><body>
 <div id="bg"></div>
-<img id="pattern" src="motif.png?v=33" style="position:fixed;left:2vw;top:0;height:100dvh;opacity:.28;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%)">
+<img id="pattern" src="motif.png?v=34" style="position:fixed;left:2vw;top:0;height:100dvh;opacity:.28;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%)">
 <div id="boyaki"><div class="track" id="track">読み込み中…</div></div>
 <div id="weather">天気を取得中…</div>
 <div id="clockwrap"><div id="digital">--:--</div><canvas id="clock" width="800" height="800"></canvas><div id="moonwrap"><canvas id="moon" width="400" height="400"></canvas><div id="moonname"></div></div></div>
-<div id="cal"></div><div id="ver">v33</div>
+<div id="cal"></div><div id="ver">v34</div>
 <script>
 let rainHours=[],raining=false;
 function mix(c1,c2,t){const p=c=>parseInt(c.slice(1),16);
@@ -205,5 +205,15 @@ document.getElementById('boyaki').onclick=()=>{lineIdx++;showLine();};
 setInterval(()=>{lineIdx++;showLine();},60e3);
 drawClock();drawMoon();drawCal();weather();boyaki();
 setInterval(()=>{weather();drawCal();drawMoon();},30*60e3);
-if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});
+let wakeLock=null;
+async function keepAwake(){
+ if(!navigator.wakeLock||document.visibilityState!=='visible')return;
+ try{wakeLock=await navigator.wakeLock.request('screen');
+  wakeLock.addEventListener('release',()=>{wakeLock=null;});
+ }catch(e){}
+}
+keepAwake();
+document.addEventListener('visibilitychange',keepAwake);
+document.addEventListener('touchstart',keepAwake);
+setInterval(()=>{if(!wakeLock)keepAwake();},30000);
 </script></body></html>
