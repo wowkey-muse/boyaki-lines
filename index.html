@@ -8,7 +8,7 @@
 html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-serif;color:#2B2B2B}
 #bg{position:fixed;inset:0;background:linear-gradient(180deg,#f5f2ea 0%,#888 45%,#000 78%)}
 #pattern{position:fixed;inset:0;opacity:.10;pointer-events:none}
-#boyaki{position:fixed;top:7dvh;left:calc(6vw + env(safe-area-inset-left));width:52vw;height:6dvh;overflow:hidden;white-space:nowrap;color:#2B2B2B}
+#boyaki{position:fixed;top:3dvh;left:2vw;width:68vw;height:6dvh;overflow:hidden;white-space:nowrap;color:#2B2B2B}
 #boyaki .track{display:block;width:max-content;font-weight:800;font-size:4.6dvh;will-change:transform}
 @keyframes scroll{from{transform:translateX(52vw)}to{transform:translateX(var(--dist,0))}}
 #weather{position:fixed;left:20vw;top:52dvh;font-weight:800;font-size:3.2dvh;line-height:1.5;color:#F3E6C8;text-shadow:0 1px 8px rgba(0,0,0,.5)}
@@ -32,11 +32,11 @@ html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-s
 #ver{position:fixed;right:8px;bottom:6px;font-size:12px;color:#777;z-index:9}
 </style></head><body>
 <div id="bg"></div>
-<img id="pattern" src="motif.png?v=31" style="position:fixed;left:2vw;top:0;height:100dvh;opacity:.28;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%)">
+<img id="pattern" src="motif.png?v=32" style="position:fixed;left:2vw;top:0;height:100dvh;opacity:.28;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%)">
 <div id="boyaki"><div class="track" id="track">読み込み中…</div></div>
 <div id="weather">天気を取得中…</div>
 <div id="clockwrap"><div id="digital">--:--</div><canvas id="clock" width="800" height="800"></canvas><div id="moonwrap"><canvas id="moon" width="400" height="400"></canvas><div id="moonname"></div></div></div>
-<div id="cal"></div><div id="ver">v31</div>
+<div id="cal"></div><div id="ver">v32</div>
 <script>
 let rainHours=[],raining=false;
 function mix(c1,c2,t){const p=c=>parseInt(c.slice(1),16);
@@ -169,7 +169,7 @@ async function boyaki(){
 function titleNow(){const h=new Date().getHours();
  return h>=5&&h<11?"朝のぼやき":h>=11&&h<17?"昼のつぶやき":h>=17&&h<23?"夜のひとりごと":"深夜の寝言";}
 function splitText(t,text,boxW){
- t.textContent=text;
+ t.textContent=text;t.style.color=col;
  if(t.scrollWidth<=boxW)return[text];
  let lo=1,hi=text.length;
  while(lo<hi){const mid=(lo+hi+1)>>1;t.textContent=text.slice(0,mid);
@@ -179,13 +179,13 @@ function splitText(t,text,boxW){
 function showLine(){
  const t=document.getElementById('track');
  clearTimeout(flipTimer);
- const boxW=window.innerWidth*.52;
+ const boxW=window.innerWidth*.68;
  const parts=splitText(t,lines[lineIdx%lines.length],boxW);
- const seq=[[titleNow(),3000],...parts.map(x=>[x,7000])];
+ const seq=[[titleNow(),3000,'rgba(43,43,43,.45)'],...parts.map(x=>[x,7000,'#2B2B2B'])];
  let i=0;
  const step=()=>{
-  const [text,ms]=seq[i%seq.length];
-  t.textContent=text;
+  const [text,ms,col]=seq[i%seq.length];
+  t.textContent=text;t.style.color=col;
   const flip=600;
   t.animate([
    {transform:"translateY(100%)",opacity:0},
