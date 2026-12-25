@@ -36,7 +36,7 @@ html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-s
 <div id="boyaki"><div class="track" id="track">読み込み中…</div><div class="track" id="track2" style="position:absolute;top:0;left:0;opacity:0"></div></div>
 <div id="weather">天気を取得中…</div>
 <div id="clockwrap"><canvas id="clock" width="800" height="800"></canvas><div id="moonwrap"><canvas id="moon" width="400" height="400"></canvas><div id="moonname"></div></div></div>
-<div id="cal"></div><div id="ver">v43・タップして</div>
+<div id="cal"></div><div id="ver">v44・タップして</div>
 <script>
 let rainHours=[],raining=false;
 function mix(c1,c2,t){const p=c=>parseInt(c.slice(1),16);
@@ -146,7 +146,7 @@ async function weather(){
   const lo=d.daily.temperature_2m_min[0],hi=d.daily.temperature_2m_max[0],cur=d.current.temperature_2m;
   const pct=Math.max(0,Math.min(100,(cur-lo)/(hi-lo)*100));
   document.getElementById('weather').innerHTML=
-   `<div style="display:flex;align-items:center;gap:2vw">
+   `<div style="display:flex;align-items:flex-end;gap:2vw">
      <div>${rain}</div>
      <div style="display:flex;align-items:center;gap:1vw;width:22vw">
       <span style="color:#8FB8E8">${Math.round(lo)}°</span>
@@ -203,7 +203,7 @@ drawClock();drawMoon();drawCal();weather().then(drawMoon);boyaki();
 setInterval(()=>{weather();drawCal();drawMoon();},30*60e3);
 let wakeLock=null;
 const verEl=document.getElementById('ver');
-function wakeStatus(){verEl.textContent=wakeLock?'v43・起きてる':'v43・タップして';}
+function wakeStatus(){verEl.textContent=wakeLock?'v44・起きてる':'v44・タップして';}
 async function keepAwake(){
  if(wakeLock||!navigator.wakeLock||document.visibilityState!=='visible'){wakeStatus();return;}
  try{wakeLock=await navigator.wakeLock.request('screen');
