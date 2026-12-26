@@ -1,13 +1,13 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>StandBy v57</title>
+<title>StandBy v58</title>
 <link href="https://fonts.googleapis.com/css2?family=Klee+One&family=Noto+Sans+JP:wght@300;400;500;700&family=Rajdhani:wght@500&display=swap" rel="stylesheet">
 <style>
 *{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden}
 body{font-family:"Noto Sans JP",sans-serif;color:#4a3a2a;background:linear-gradient(45deg,#f6ecd8,#e08a3c)}
 #bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
-#moonshadow{position:fixed;border-radius:50%;background:rgba(216,130,60,.88);pointer-events:none}
+#moon{position:fixed;pointer-events:none}
 #clock{position:fixed;left:3vw;top:4vh;width:17vh;height:17vh}
 #datebox{position:fixed;left:17vw;top:4vh;height:17vh;display:flex;flex-direction:column;justify-content:space-between}
 #era{font-size:3.2vh;font-weight:500}
@@ -25,12 +25,12 @@ body{font-family:"Noto Sans JP",sans-serif;color:#4a3a2a;background:linear-gradi
 #ver{position:fixed;right:1vw;bottom:.6vh;font-size:1.8vh;opacity:.7}
 </style></head><body>
 <img id="bg" src="bg3.png?v=57">
-<div id="moonshadow"></div>
+<canvas id="moon" width="400" height="400"></canvas>
 <canvas id="clock" width="400" height="400"></canvas>
 <div id="datebox"><div id="era"></div><div id="date"></div><div id="weather">天気を取得中…</div></div>
 <div id="cal"></div>
 <div id="boyaki"><small id="btitle"></small><span id="bbody"></span></div>
-<div id="ver">v57 <span id="wl">タップして</span></div>
+<div id="ver">v58 <span id="wl">タップして</span></div>
 <script>
 const HOL=new Set(["2026-01-01","2026-01-12","2026-02-11","2026-02-23","2026-03-20","2026-04-29","2026-05-03","2026-05-04","2026-05-05","2026-05-06","2026-07-20","2026-08-11","2026-09-21","2026-09-22","2026-09-23","2026-10-12","2026-11-03","2026-11-23","2027-01-01","2027-01-11","2027-02-11","2027-02-23","2027-03-21","2027-04-29","2027-05-03","2027-05-04","2027-05-05","2027-07-19","2027-08-11","2027-09-20","2027-09-23","2027-10-11","2027-11-03","2027-11-23"]);
 function pad(n){return String(n).padStart(2,"0")}
@@ -46,14 +46,26 @@ function tick(){
  const reiwa=now.getFullYear()-2018;
  document.getElementById("era").textContent=now.getFullYear()+"年 令和"+reiwa+"年";
  document.getElementById("date").textContent=(now.getMonth()+1)+"月"+now.getDate()+"日 "+"日月火水木金土"[now.getDay()]+"曜日";
- // moon phase shadow over bg moon (center ~73vw,18vh, d~15vw in 16:10; approximate)
- const age=((now-new Date(2000,0,6,18,14))/864e5)%29.53;
- const illum=(1-Math.cos(2*Math.PI*age/29.53))/2;
- const ms=document.getElementById("moonshadow"),d=Math.min(innerWidth*.145,innerHeight*.23);
- ms.style.width=ms.style.height=d+"px";
- ms.style.left=(innerWidth*.73-d/2)+"px";ms.style.top=(innerHeight*.18-d/2)+"px";
- ms.style.opacity=0;
- ms.style.transform="translateX("+((age<14.77?1:-1)*(1-illum)*d*.9)+"px)";
+ // moon phase: shadow clipped to bg moon circle (center ~75.5vw,19vh)
+ const q=new URLSearchParams(location.search);
+ const age=q.has("moon")?parseFloat(q.get("moon")):(((now-new Date(2000,0,6,18,14))/864e5)%29.53);
+ const mc=document.getElementById("moon"),mx=mc.getContext("2d");
+ const d=Math.min(innerWidth*.19,innerHeight*.27);
+ mc.style.width=mc.style.height=d+"px";
+ mc.style.left=(innerWidth*.755-d/2)+"px";mc.style.top=(innerHeight*.19-d/2)+"px";
+ mx.clearRect(0,0,400,400);
+ mx.save();mx.beginPath();mx.arc(200,200,198,0,7);mx.clip();
+ mx.fillStyle="rgba(120,70,40,.82)";
+ const k=Math.cos(2*Math.PI*age/29.53); // 1=new, -1=full
+ mx.beginPath();
+ if(age<14.77){ // waxing: dark on left
+   mx.arc(200,200,198,Math.PI/2,Math.PI*1.5);
+   mx.ellipse(200,200,Math.abs(k)*198,198,0,Math.PI*1.5,Math.PI/2,k>0);
+ }else{ // waning: dark on right
+   mx.arc(200,200,198,-Math.PI/2,Math.PI/2);
+   mx.ellipse(200,200,Math.abs(k)*198,198,0,Math.PI/2,-Math.PI/2,k>0);
+ }
+ mx.fill();mx.restore();
 }
 function cal(){
  const now=new Date(),el=document.getElementById("cal");el.innerHTML="";
