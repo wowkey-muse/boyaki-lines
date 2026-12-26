@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>StandBy v55</title>
+<title>StandBy v56</title>
 <link href="https://fonts.googleapis.com/css2?family=Klee+One&family=Noto+Sans+JP:wght@300;400;500;700&family=Rajdhani:wght@500&display=swap" rel="stylesheet">
 <style>
 *{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden}
@@ -30,7 +30,7 @@ body{font-family:"Noto Sans JP",sans-serif;color:#4a3a2a;background:linear-gradi
 <div id="datebox"><div id="era"></div><div id="date"></div><div id="weather">天気を取得中…</div></div>
 <div id="cal"></div>
 <div id="boyaki"><small id="btitle"></small><span id="bbody"></span></div>
-<div id="ver">v55 <span id="wl">タップして</span></div>
+<div id="ver">v56 <span id="wl">タップして</span></div>
 <script>
 const HOL=new Set(["2026-01-01","2026-01-12","2026-02-11","2026-02-23","2026-03-20","2026-04-29","2026-05-03","2026-05-04","2026-05-05","2026-05-06","2026-07-20","2026-08-11","2026-09-21","2026-09-22","2026-09-23","2026-10-12","2026-11-03","2026-11-23","2027-01-01","2027-01-11","2027-02-11","2027-02-23","2027-03-21","2027-04-29","2027-05-03","2027-05-04","2027-05-05","2027-07-19","2027-08-11","2027-09-20","2027-09-23","2027-10-11","2027-11-03","2027-11-23"]);
 function pad(n){return String(n).padStart(2,"0")}
@@ -95,11 +95,21 @@ async function boyaki(){
   const j=await r.json();lines=Array.isArray(j)?j:(j.lines||[]);}catch(e){}
  showBoyaki();
 }
+let btimer=null;
 function showBoyaki(){
+ clearTimeout(btimer);
  const h=new Date().getHours();
  document.getElementById("btitle").textContent=h<5?"深夜のつぶやき":h<11?"朝のつぶやき":h<17?"昼のつぶやき":"夜のつぶやき";
- if(lines.length){const it=lines[li++%lines.length];
-  document.getElementById("bbody").textContent=typeof it==="string"?it:(it.text||it.body||it.title||"");}
+ document.getElementById("bbody").textContent="";
+ if(!lines.length)return;
+ const it=lines[li++%lines.length];
+ const text=typeof it==="string"?it:(it.text||it.body||it.title||"");
+ btimer=setTimeout(()=>{
+  if(text.length<=24){document.getElementById("bbody").textContent=text;return;}
+  let cut=text.lastIndexOf("。",24); if(cut<10)cut=text.lastIndexOf("、",24); if(cut<10)cut=24;
+  document.getElementById("bbody").textContent=text.slice(0,cut+1);
+  btimer=setTimeout(()=>{document.getElementById("bbody").textContent=text.slice(cut+1);},7000);
+ },3000);
 }
 let wake=null;
 async function lock(){try{wake=await navigator.wakeLock.request("screen");
@@ -107,5 +117,5 @@ async function lock(){try{wake=await navigator.wakeLock.request("screen");
  wake.addEventListener("release",()=>{document.getElementById("wl").textContent="タップして";lock();});}catch(e){}}
 document.body.addEventListener("click",()=>{lock();showBoyaki();});
 tick();cal();weather();boyaki();
-setInterval(tick,1000);setInterval(weather,30*60e3);setInterval(showBoyaki,60e3);setInterval(cal,36e5);
+setInterval(tick,1000);setInterval(weather,30*60e3);setInterval(showBoyaki,30e3);setInterval(cal,36e5);
 </script></body></html>
