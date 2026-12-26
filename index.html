@@ -1,12 +1,12 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>StandBy v54</title>
+<title>StandBy v55</title>
 <link href="https://fonts.googleapis.com/css2?family=Klee+One&family=Noto+Sans+JP:wght@300;400;500;700&family=Rajdhani:wght@500&display=swap" rel="stylesheet">
 <style>
 *{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden}
 body{font-family:"Noto Sans JP",sans-serif;color:#4a3a2a;background:linear-gradient(45deg,#f6ecd8,#e08a3c)}
-#bg{position:fixed;inset:0;width:100%;height:100%;object-fit:contain}
+#bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
 #moonshadow{position:fixed;border-radius:50%;background:rgba(216,130,60,.88);pointer-events:none}
 #clock{position:fixed;left:3vw;top:4vh;width:17vh;height:17vh}
 #datebox{position:fixed;left:17vw;top:4vh;height:17vh;display:flex;flex-direction:column;justify-content:space-between}
@@ -24,13 +24,13 @@ body{font-family:"Noto Sans JP",sans-serif;color:#4a3a2a;background:linear-gradi
 #boyaki small{display:block;font-size:2.6vh;opacity:.8}
 #ver{position:fixed;right:1vw;bottom:.6vh;font-size:1.8vh;opacity:.7}
 </style></head><body>
-<img id="bg" src="bg.png?v=51">
+<img id="bg" src="bg2.png?v=55">
 <div id="moonshadow"></div>
 <canvas id="clock" width="400" height="400"></canvas>
 <div id="datebox"><div id="era"></div><div id="date"></div><div id="weather">天気を取得中…</div></div>
 <div id="cal"></div>
 <div id="boyaki"><small id="btitle"></small><span id="bbody"></span></div>
-<div id="ver">v54 <span id="wl">タップして</span></div>
+<div id="ver">v55 <span id="wl">タップして</span></div>
 <script>
 const HOL=new Set(["2026-01-01","2026-01-12","2026-02-11","2026-02-23","2026-03-20","2026-04-29","2026-05-03","2026-05-04","2026-05-05","2026-05-06","2026-07-20","2026-08-11","2026-09-21","2026-09-22","2026-09-23","2026-10-12","2026-11-03","2026-11-23","2027-01-01","2027-01-11","2027-02-11","2027-02-23","2027-03-21","2027-04-29","2027-05-03","2027-05-04","2027-05-05","2027-07-19","2027-08-11","2027-09-20","2027-09-23","2027-10-11","2027-11-03","2027-11-23"]);
 function pad(n){return String(n).padStart(2,"0")}
