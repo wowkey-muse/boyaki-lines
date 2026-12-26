@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>StandBy v88</title>
+<title>StandBy v89</title>
 <link href="https://fonts.googleapis.com/css2?family=Klee+One&family=Noto+Sans+JP:wght@300;400;500;700&family=Rajdhani:wght@500&display=swap" rel="stylesheet">
 <style>
 *{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden}
@@ -25,12 +25,12 @@ body{font-family:"Noto Sans JP",sans-serif;color:#4a3a2a;background:linear-gradi
 #ver{position:fixed;right:1vw;bottom:.6vh;font-size:1.8vh;opacity:.7}
 </style></head><body>
 
-<img id="moon"><img id="fg" src="fg.png?v=76"><img id="plum" src="plumwarp.png?v=84" style="display:none">
+<img id="moon"><img id="fg" src="fg.png?v=76"><img id="plum" src="plumwarp.png?v=89" style="display:none">
 <canvas id="clock" width="400" height="400"></canvas>
 <div id="datebox"><div id="era"></div><div id="date"></div><div id="weather">天気を取得中…</div></div>
 <div id="cal"></div>
 <div id="boyaki"><small id="btitle"></small><span id="bbody"></span></div>
-<div id="ver">v88 <span id="wl">タップして</span></div>
+<div id="ver">v89 <span id="wl">タップして</span></div>
 <script>
 const fgp=new URLSearchParams(location.search).get("fg");if(fgp==="3"){document.getElementById("fg").src="fg3.png?v=78";document.getElementById("plum").style.display="block";}
 const moonImg=new Image();moonImg.src="moonphoto.jpg?v=66";
