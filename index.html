@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>StandBy v68</title>
+<title>StandBy v69</title>
 <link href="https://fonts.googleapis.com/css2?family=Klee+One&family=Noto+Sans+JP:wght@300;400;500;700&family=Rajdhani:wght@500&display=swap" rel="stylesheet">
 <style>
 *{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden}
@@ -25,12 +25,12 @@ body{font-family:"Noto Sans JP",sans-serif;color:#4a3a2a;background:linear-gradi
 #ver{position:fixed;right:1vw;bottom:.6vh;font-size:1.8vh;opacity:.7}
 </style></head><body>
 <img id="bg" src="bg5.png?v=64">
-<canvas id="moon" width="400" height="400"></canvas><img id="branch" src="branch.png?v=64">
+<img id="moon"><img id="branch" src="branch.png?v=64">
 <canvas id="clock" width="400" height="400"></canvas>
 <div id="datebox"><div id="era"></div><div id="date"></div><div id="weather">天気を取得中…</div></div>
 <div id="cal"></div>
 <div id="boyaki"><small id="btitle"></small><span id="bbody"></span></div>
-<div id="ver">v68 <span id="wl">タップして</span></div>
+<div id="ver">v69 <span id="wl">タップして</span></div>
 <script>
 const moonImg=new Image();moonImg.src="moonphoto.jpg?v=66";
 const HOL=new Set(["2026-01-01","2026-01-12","2026-02-11","2026-02-23","2026-03-20","2026-04-29","2026-05-03","2026-05-04","2026-05-05","2026-05-06","2026-07-20","2026-08-11","2026-09-21","2026-09-22","2026-09-23","2026-10-12","2026-11-03","2026-11-23","2027-01-01","2027-01-11","2027-02-11","2027-02-23","2027-03-21","2027-04-29","2027-05-03","2027-05-04","2027-05-05","2027-07-19","2027-08-11","2027-09-20","2027-09-23","2027-10-11","2027-11-03","2027-11-23"]);
@@ -50,30 +50,11 @@ function tick(){
  // moon phase: shadow clipped to bg moon circle (center ~75.5vw,19vh)
  const q=new URLSearchParams(location.search);
  const age=q.has("moon")?parseFloat(q.get("moon")):(((now-new Date(2000,0,6,18,14))/864e5)%29.53);
- const mc=document.getElementById("moon"),mx=mc.getContext("2d");
+ const mc=document.getElementById("moon");
  const d=Math.min(innerWidth*.184,innerHeight*.286);
  mc.style.width=mc.style.height=d+"px";
  mc.style.left=(innerWidth*.757-d/2)+"px";mc.style.top=(innerHeight*.220-d/2)+"px";
- mx.clearRect(0,0,400,400);
- const k=Math.cos(2*Math.PI*age/29.53);
- const draw=()=>{
-  // dark side faint
-  mx.save();mx.beginPath();mx.arc(200,200,198,0,7);mx.clip();
-  mx.globalAlpha=.18;mx.drawImage(moonImg,0,0,400,400);mx.globalAlpha=1;
-  // lit part per-pixel mask
-  const off=document.createElement("canvas");off.width=off.height=400;
-  const ox=off.getContext("2d");ox.drawImage(moonImg,0,0,400,400);
-  const img=ox.getImageData(0,0,400,400);
-  for(let j=0;j<400;j++)for(let i=0;i<400;i++){
-   const x=i/200-1,y=j/200-1,p=(j*400+i)*4;
-   if(x*x+y*y>1){img.data[p+3]=0;continue;}
-   const t=k*Math.sqrt(Math.max(0,1-y*y));
-   const isLit=age<14.77?x>t:x<-t;
-   if(!isLit)img.data[p+3]=0;
-  }
-  ox.putImageData(img,0,0);mx.drawImage(off,0,0);mx.restore();
- };
- try{if(moonImg.complete&&moonImg.naturalWidth)draw();}catch(e){mx.fillStyle="#f5ead0";mx.beginPath();mx.arc(200,200,198,0,7);mx.fill();}
+ mc.src="moons/"+Math.round(age)%30+".png?v=69";
 }
 function cal(){
  const now=new Date(),el=document.getElementById("cal");el.innerHTML="";
