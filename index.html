@@ -13,7 +13,7 @@ html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-s
 @keyframes scroll{from{transform:translateX(52vw)}to{transform:translateX(var(--dist,0))}}
 #weather{position:fixed;right:1vw;top:44dvh;font-weight:300;letter-spacing:.06em;font-size:3.2dvh;line-height:1.5;color:#F3E6C8;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 #moonwrap{display:none}
-#moon{width:18dvh;height:18dvh;-webkit-mask-image:radial-gradient(circle,#000 62%,transparent 71%);mask-image:radial-gradient(circle,#000 62%,transparent 71%)}
+#moon{width:18dvh;height:18dvh;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 88%),radial-gradient(circle,#000 62%,transparent 71%);mask-image:linear-gradient(180deg,#000 55%,transparent 88%),radial-gradient(circle,#000 62%,transparent 71%)}
 #moonname{font-weight:800;font-size:2.6dvh;color:#000;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 #clockwrap{position:fixed;right:10vw;top:6dvh;text-align:center;color:#2B2B2B}
 #digital{color:#2B2B2B;font-family:Rajdhani,sans-serif;font-size:7.5dvh;font-weight:600;letter-spacing:.06em;transform:scaleY(1.18);font-variant-numeric:tabular-nums}
@@ -22,7 +22,7 @@ html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-s
 .month{width:30%}
 .month h2{font-size:2.6dvh;font-weight:800;margin-top:.6dvh;color:#F3E6C8;text-align:center;letter-spacing:.08em}
 .month h2 span{color:#e67e22}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);text-align:center}
 .grid div{font-size:3dvh;font-weight:800;padding:.35dvh 0;color:#F3E6C8}
 .grid .wd{font-size:2dvh;color:#9a9a94}
 .grid .past{opacity:.32}
@@ -32,11 +32,11 @@ html,body{height:100dvh;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-s
 #ver{position:fixed;right:8px;bottom:6px;font-size:12px;color:#777;z-index:9}
 </style></head><body>
 <div id="bg"></div>
-<img id="pattern" src="motif.png?v=43" style="position:fixed;left:2vw;top:0;height:100dvh;opacity:.28;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%)">
+<img id="pattern" src="motif.png?v=43" style="position:fixed;left:2vw;top:0;height:100dvh;opacity:.28;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 88%),radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%);mask-image:linear-gradient(180deg,#000 55%,transparent 88%),radial-gradient(ellipse 70% 70% at 50% 50%,#000 55%,transparent 98%)">
 <div id="boyaki"><div class="track" id="track">読み込み中…</div><div class="track" id="track2" style="position:absolute;top:0;left:0;opacity:0"></div></div>
 <div id="weather">天気を取得中…</div>
 <div id="clockwrap"><canvas id="clock" width="800" height="800"></canvas><div id="moonwrap"><canvas id="moon" width="400" height="400"></canvas><div id="moonname"></div></div></div>
-<div id="cal"></div><div id="ver">v46・タップして</div>
+<div id="cal"></div><div id="ver">v47・タップして</div>
 <script>
 let rainHours=[],raining=false;
 function mix(c1,c2,t){const p=c=>parseInt(c.slice(1),16);
@@ -46,12 +46,12 @@ function mix(c1,c2,t){const p=c=>parseInt(c.slice(1),16);
 function atmosphere(h){
  let top;
  if(raining)top="#4fa8c9";
- else if(h>=7&&h<16)top="#f5f2ea";
- else if(h>=16&&h<19)top=mix("#f5f2ea","#e67e22",(h-16)/3);
+ else if(h>=7&&h<16)top="#f3e6c8";
+ else if(h>=16&&h<19)top=mix("#f3e6c8","#e67e22",(h-16)/3);
  else if(h>=19||h<5)top="#d96c14";
- else top=mix("#d96c14","#f5f2ea",(h-5)/2);
+ else top=mix("#d96c14","#f3e6c8",(h-5)/2);
  document.getElementById('bg').style.background=
-  `linear-gradient(180deg,${top} 0%,${mix(top==="#f5f2ea"?"#f5f2ea":"#e67e22","#000000",.55)} 48%,#000 80%)`;
+  `linear-gradient(180deg,${top} 0%,${mix(top,"#2a1a0c",.45)} 55%,#000 92%)`;
  const dark=h>=19||h<5||raining;
  document.getElementById('clockwrap').style.color=dark?"#141414":"#141414";
 }
@@ -134,7 +134,12 @@ async function weather(){
   const u="https://api.open-meteo.com/v1/forecast?latitude=35.79&longitude=139.90&current=temperature_2m,weather_code&hourly=precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=2";
   const d=await(await fetch(u)).json(),now=new Date(),code=d.current.weather_code;
   raining=code>=51&&code<=67||code>=80&&code<=82||code>=95;
-  const icon=code===0?"☀":code<=2?"⛅":code===3?"☁":code>=71&&code<=77?"❄":code>=95?"⛈":"🌧";
+  const svg=p=>`<svg viewBox="0 0 100 100" style="width:11dvh;height:11dvh" fill="none" stroke="#F3E6C8" stroke-width="3" stroke-linecap="round">${p}</svg>`;
+  const cloud='<path d="M28 72h44a16 16 0 0 0 2-32 24 24 0 0 0-46-4 18 18 0 0 0 0 36z"/>';
+  const icon=code===0?svg('<circle cx="50" cy="50" r="18"/><path d="M50 12v10M50 78v10M12 50h10M78 50h10M23 23l7 7M70 70l7 7M77 23l-7 7M30 70l-7 7"/>')
+   :code<=3?svg(cloud)
+   :code>=71&&code<=77?svg('<path d="M50 15v70M20 32l60 36M80 32L20 68"/>')
+   :svg(cloud+'<path d="M38 82l-4 10M56 82l-4 10M74 82l-4 10"/>');
   rainHours=[];let rainStart=null;
   d.hourly.time.forEach((t,i)=>{const dt=new Date(t);
    if(dt>now&&dt-now<24*3600e3&&d.hourly.precipitation_probability[i]>=50){
@@ -153,8 +158,8 @@ async function weather(){
       <div style="position:relative;flex:1;height:7px;border-radius:4px;background:linear-gradient(90deg,#4fa8c9,#e67e22)">
        <div style="position:absolute;left:${pct}%;top:50%;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid #e67e22;transform:translate(-50%,-50%)"></div></div>
       <span style="color:#ff8a7a">${Math.round(hi)}°</span></div>
-     <canvas id="moon2" width="400" height="400" style="width:11dvh;height:11dvh"></canvas><span style="font-size:11dvh;line-height:1">${icon}</span>
-     <span style="font-family:Rajdhani,sans-serif;font-size:11dvh;line-height:1;font-weight:500;letter-spacing:.02em">${Math.round(cur)}°</span>
+     <canvas id="moon2" width="400" height="400" style="width:11dvh;height:11dvh"></canvas><span style="line-height:0">${icon}</span>
+     <span style="font-family:Rajdhani,sans-serif;font-size:8.5dvh;line-height:1;font-weight:500;letter-spacing:.02em">${Math.round(cur)}°</span>
     </div>`;
  }catch(e){document.getElementById('weather').textContent="天気を取得できませんでした";}
 }
@@ -203,7 +208,7 @@ drawClock();drawMoon();drawCal();weather().then(drawMoon);boyaki();
 setInterval(()=>{weather();drawCal();drawMoon();},30*60e3);
 let wakeLock=null;
 const verEl=document.getElementById('ver');
-function wakeStatus(){verEl.textContent=wakeLock?'v46・起きてる':'v46・タップして';}
+function wakeStatus(){verEl.textContent=wakeLock?'v47・起きてる':'v47・タップして';}
 async function keepAwake(){
  if(wakeLock||!navigator.wakeLock||document.visibilityState!=='visible'){wakeStatus();return;}
  try{wakeLock=await navigator.wakeLock.request('screen');
