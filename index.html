@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#e67e22">
-<link rel="manifest" href="manifest.json"><title>StandBy v123</title>
+<link rel="manifest" href="manifest.json"><title>StandBy v124</title>
 <link href="https://fonts.googleapis.com/css2?family=Klee+One&family=Noto+Sans+JP:wght@300;400;500;700&family=Rajdhani:wght@500&display=swap" rel="stylesheet">
 <style>
 *{margin:0;box-sizing:border-box}html{height:100%;background:linear-gradient(100deg,#f7e8c8,#f2a65a 55%,#e67e22)}body{height:100%;overflow:hidden;background:linear-gradient(100deg,#f7e8c8,#f2a65a 55%,#e67e22)}body{position:fixed;inset:0}
@@ -22,7 +22,7 @@ body{font-family:"Noto Sans JP",sans-serif;color:#4a3a2a;background:linear-gradi
 .grid .today{background:#2b2b2b;color:#f6f0e2;border-radius:50%;width:5.4vh;height:5.4vh;line-height:5.4vh;margin:auto}
 #boyaki{z-index:5;position:fixed;left:20vw;bottom:4.5vh;width:60vw;height:7.5vh;box-sizing:border-box;background:rgba(247,232,200,.65);font-family:"Klee One",serif;font-size:4vh;padding:1vh 1.2vw;border-radius:2vh}
 #boyaki small{display:block;font-size:2.6vh;opacity:.8}#bwrap{transition:opacity .8s}
-@media(orientation:portrait){#rabbit{display:none!important}#clock{width:12vh;height:12vh}#datebox{left:22vw;height:12vh}#date{font-size:4.5vh}#era,#weather{font-size:2.2vh}#cal{left:2vw;right:auto;top:20vh;bottom:auto;flex-direction:column;gap:1vh}.grid{grid-template-columns:repeat(7,6.5vw);font-size:1.7vh;row-gap:.25vh}.grid .today{width:3.6vh;height:3.6vh;line-height:3.6vh}.grid .wd{font-size:1.5vh}.month h3{font-size:2vh}#boyaki{left:5vw;width:90vw;font-size:3vh;height:6vh}#plum{width:70vw;top:auto;bottom:0;height:75%}}@media(display-mode:standalone){html,body{height:100vh}}#ver{position:fixed;right:1vw;bottom:.6vh;font-size:1.8vh;opacity:.7}
+@media(orientation:portrait){#rabbit{display:none!important}#clock{width:12vh;height:12vh}#datebox{left:22vw;height:12vh}#date{font-size:4.5vh}#era,#weather{font-size:2.2vh}#cal{left:2vw;right:auto;top:20vh;bottom:auto;flex-direction:column;gap:1vh}.grid{grid-template-columns:repeat(7,6.5vw);font-size:1.7vh;row-gap:.05vh}.grid .today{width:3.6vh;height:3.6vh;line-height:3.6vh}.grid .wd{font-size:1.5vh}.month h3{font-size:2vh}#boyaki{left:5vw;width:90vw;font-size:3vh;height:6vh}#plum{width:70vw;top:auto;bottom:0;height:75%}}@media(display-mode:standalone){html,body{height:100vh}}#ver{position:fixed;right:1vw;bottom:.6vh;font-size:1.8vh;opacity:.7}
 </style></head><body>
 
 <img id="moon"><img id="fg" src="fg.png?v=76"><img id="plum" src="plumstageB.png?v=82" style="display:none">
@@ -30,7 +30,7 @@ body{font-family:"Noto Sans JP",sans-serif;color:#4a3a2a;background:linear-gradi
 <div id="datebox"><div id="era"></div><div id="date"></div><div id="weather">天気を取得中…</div></div>
 <div id="cal"></div>
 <div id="boyaki"><div id="bwrap"><small id="btitle"></small><span id="bbody"></span></div></div>
-<div id="ver">v123 <span id="wl">タップして</span></div>
+<div id="ver">v124 <span id="wl">タップして</span></div>
 <script>
 const fgp=new URLSearchParams(location.search).get("fg");if(fgp==="3"){document.getElementById("fg").src=matchMedia("(orientation:portrait)").matches?"fgportrait.png":"fg3.png?v=78";document.getElementById("plum").style.display="block";}
 const moonImg=new Image();moonImg.src="moonphoto.jpg?v=66";
