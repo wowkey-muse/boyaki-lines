@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>StandBy v99</title>
+<title>StandBy v100</title>
 <link href="https://fonts.googleapis.com/css2?family=Klee+One&family=Noto+Sans+JP:wght@300;400;500;700&family=Rajdhani:wght@500&display=swap" rel="stylesheet">
 <style>
 *{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden}
@@ -30,7 +30,7 @@ body{font-family:"Noto Sans JP",sans-serif;color:#4a3a2a;background:linear-gradi
 <div id="datebox"><div id="era"></div><div id="date"></div><div id="weather">天気を取得中…</div></div>
 <div id="cal"></div>
 <div id="boyaki"><div id="bwrap"><small id="btitle"></small><span id="bbody"></span></div></div>
-<div id="ver">v99 <span id="wl">タップして</span></div>
+<div id="ver">v100 <span id="wl">タップして</span></div>
 <script>
 const fgp=new URLSearchParams(location.search).get("fg");if(fgp==="3"){document.getElementById("fg").src="fg3.png?v=78";document.getElementById("plum").style.display="block";}
 const moonImg=new Image();moonImg.src="moonphoto.jpg?v=66";
@@ -71,7 +71,7 @@ function cal(){
    const s=document.createElement("span"),key=y+"-"+pad(m+1)+"-"+pad(day);
    s.textContent=day;
    if(o<0)s.className="dim";
-   if(HOL.has(key))s.classList.add("hol");
+   if(HOL.has(key)||new Date(y,m,day).getDay()===0)s.classList.add("hol");
    if(o===0&&day===now.getDate())s.className="today";
    g.appendChild(s);
   }
