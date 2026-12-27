@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>StandBy v85</title>
+<title>StandBy v86</title>
 <link href="https://fonts.googleapis.com/css2?family=Klee+One&family=Noto+Sans+JP:wght@300;400;500;700&family=Rajdhani:wght@500&display=swap" rel="stylesheet">
 <style>
 *{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden}
@@ -20,7 +20,7 @@ body{font-family:"Noto Sans JP",sans-serif;color:#4a3a2a;background:linear-gradi
 .grid .wd{font-size:2.2vh;opacity:.75}
 .grid .dim{opacity:.45}.grid .hol{color:#c62f1d;font-weight:500}
 .grid .today{background:#2b2b2b;color:#f6f0e2;border-radius:50%;width:5.4vh;height:5.4vh;line-height:5.4vh;margin:auto}
-#boyaki{position:fixed;left:26vw;bottom:4.5vh;background:rgba(247,232,200,.35);padding-top:1vh;padding-bottom:1vh;padding-right:1.2vw;font-family:"Klee One",serif;font-size:3.4vh;border-left:1px solid #6b543e;padding-left:1.2vw;max-width:48vw}
+#boyaki{position:fixed;left:26vw;bottom:4.5vh;width:48vw;height:9vh;box-sizing:border-box;background:rgba(247,232,200,.35);font-family:"Klee One",serif;font-size:3.4vh;border-left:1px solid #6b543e;padding:1vh 1.2vw;transition:opacity .8s}
 #boyaki small{display:block;font-size:2.6vh;opacity:.8}
 #ver{position:fixed;right:1vw;bottom:.6vh;font-size:1.8vh;opacity:.7}
 </style></head><body>
@@ -30,7 +30,7 @@ body{font-family:"Noto Sans JP",sans-serif;color:#4a3a2a;background:linear-gradi
 <div id="datebox"><div id="era"></div><div id="date"></div><div id="weather">天気を取得中…</div></div>
 <div id="cal"></div>
 <div id="boyaki"><small id="btitle"></small><span id="bbody"></span></div>
-<div id="ver">v85 <span id="wl">タップして</span></div>
+<div id="ver">v86 <span id="wl">タップして</span></div>
 <script>
 const fgp=new URLSearchParams(location.search).get("fg");if(fgp==="3"){document.getElementById("fg").src="fg3.png?v=78";document.getElementById("plum").style.display="block";}
 const moonImg=new Image();moonImg.src="moonphoto.jpg?v=66";
