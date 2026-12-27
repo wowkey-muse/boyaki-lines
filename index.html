@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>StandBy v101</title>
+<title>StandBy v102</title>
 <link href="https://fonts.googleapis.com/css2?family=Klee+One&family=Noto+Sans+JP:wght@300;400;500;700&family=Rajdhani:wght@500&display=swap" rel="stylesheet">
 <style>
 *{margin:0;box-sizing:border-box}html,body{height:100dvh;overflow:hidden;background:linear-gradient(100deg,#f7e8c8,#f2a65a 55%,#e67e22)}body{position:fixed;inset:0}
@@ -30,7 +30,7 @@ body{font-family:"Noto Sans JP",sans-serif;color:#4a3a2a;background:linear-gradi
 <div id="datebox"><div id="era"></div><div id="date"></div><div id="weather">天気を取得中…</div></div>
 <div id="cal"></div>
 <div id="boyaki"><div id="bwrap"><small id="btitle"></small><span id="bbody"></span></div></div>
-<div id="ver">v101 <span id="wl">タップして</span></div>
+<div id="ver">v102 <span id="wl">タップして</span></div>
 <script>
 const fgp=new URLSearchParams(location.search).get("fg");if(fgp==="3"){document.getElementById("fg").src="fg3.png?v=78";document.getElementById("plum").style.display="block";}
 const moonImg=new Image();moonImg.src="moonphoto.jpg?v=66";
@@ -123,6 +123,6 @@ async function lock(){try{wake=await navigator.wakeLock.request("screen");
  document.getElementById("wl").textContent="起きてる";
  wake.addEventListener("release",()=>{document.getElementById("wl").textContent="タップして";lock();});}catch(e){}}
 document.body.addEventListener("click",()=>{lock();showBoyaki();});
-tick();cal();weather();boyaki();
+tick();cal();weather();boyaki();addEventListener("resize",()=>{scrollTo(0,0);tick();cal();});addEventListener("orientationchange",()=>setTimeout(()=>{scrollTo(0,0);tick();cal();},300));document.addEventListener("visibilitychange",()=>{if(!document.hidden){scrollTo(0,0);tick();cal();}});
 setInterval(tick,1000);setInterval(weather,30*60e3);setInterval(showBoyaki,30e3);setInterval(cal,36e5);
 </script></body></html>
